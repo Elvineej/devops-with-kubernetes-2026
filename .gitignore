@@ -1,0 +1,13 @@
+edge-course-profile/
+course-*.html
+course-*.txt
+course-*.log
+COURSE_URLS.txt
+*.pid
+*.log
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+.github/modernize/.runtime/
