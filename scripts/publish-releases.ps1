@@ -11,7 +11,7 @@
 #>
 param([switch]$IncludeUnverified)
 
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Continue'
 $repo = 'Elvineej/devops-with-kubernetes-2026'
 
 # Each exercise tag -> the commit whose tree represents that exercise.
@@ -36,18 +36,19 @@ $unverified = @('3.1','3.2','3.3','3.4','3.5','3.6','3.7','3.8','3.10','3.11','3
                 '4.3','4.4','4.7','4.8','4.9','5.2','5.3')
 
 Write-Host '==> Checking GitHub authentication' -ForegroundColor Cyan
-gh auth status 1>$null 2>$null
-if ($LASTEXITCODE -ne 0) { throw "GitHub CLI is not authenticated. Run 'gh auth login' first." }
+gh auth status 2>$null 1>$null
+if ($LASTEXITCODE -ne 0) { Write-Host 'GitHub CLI is not authenticated. Run: gh auth login' -ForegroundColor Red; exit 1 }
 gh auth setup-git 2>$null
 
 Write-Host '==> Ensuring the repository exists on GitHub' -ForegroundColor Cyan
-gh repo view $repo 1>$null 2>$null
+gh repo view $repo 2>$null 1>$null
 if ($LASTEXITCODE -ne 0) {
     gh repo create $repo --private --source=. --remote=origin --disable-wiki
 }
 
 Write-Host '==> Pushing main' -ForegroundColor Cyan
 git push -u origin main
+if ($LASTEXITCODE -ne 0) { Write-Host 'Push failed.' -ForegroundColor Red; exit 1 }
 
 $targets = if ($IncludeUnverified) { $verified + $unverified } else { $verified }
 foreach ($ex in $targets) {
@@ -60,12 +61,13 @@ foreach ($ex in $targets) {
         "Exercise $ex. Implemented and tested locally."
     }
     # create/refresh the tag on the right commit and push it
-    git tag -f $tag $sha 1>$null
-    git push -f origin $tag 1>$null
-    gh release view $tag 1>$null 2>$null
+    git tag -f $tag $sha 2>$null 1>$null
+    git push -f origin $tag 2>$null 1>$null
+    gh release view $tag 2>$null 1>$null
     if ($LASTEXITCODE -ne 0) {
-        gh release create $tag --title "Exercise $ex" --notes $note --target $sha
-        Write-Host "    released $tag ($sha)" -ForegroundColor Green
+        gh release create $tag --title "Exercise $ex" --notes $note --target $sha 2>$null 1>$null
+        if ($LASTEXITCODE -eq 0) { Write-Host "    released $tag ($sha)" -ForegroundColor Green }
+        else { Write-Host "    could not release $tag" -ForegroundColor Red }
     } else {
         Write-Host "    $tag already released, skipping" -ForegroundColor DarkGray
     }
