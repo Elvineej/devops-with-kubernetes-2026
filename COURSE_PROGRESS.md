@@ -102,3 +102,11 @@ Extract official course material using UTF-8 encoding, identify exercise require
 - Chapters 5 and 6 material could not be retrieved this session (web fetch usage limit); the final ~20 assessed exercises remain unidentified.
 - Assessed exercises: 13 runtime-verified locally need re-verification after the chapter 2 refactor; 23 implemented and locally tested (1.1-1.13, 2.1-2.10); 1 written (3.9); 11 scaffolded only (3.1-3.8, 3.10-3.12).
 - GitHub authentication, releases and official submissions remain pending — still the main blocker before the 31 January deadline.
+
+## Update 2026-12-18 — chapter 6 (5.x) exercises
+- Division of labour: another agent is handling chapter 5 (4.x); this agent took chapter 6 (5.x) to avoid collisions.
+- Exercise 5.1 (DIY CRD & Controller) implemented: a DummySite CRD plus a dependency-free Python controller that watches the API and creates an nginx Deployment + Service copying the requested website. 10 unit tests pass (templating, label/selector wiring, shell-injection guard, event-to-action logic). Live watch loop needs a cluster.
+- Exercises 5.2/5.3 (Istio ambient service mesh): manifests (hello app, Gateway, canary split) and a run guide added under istio/ and CHAPTER6.md. These are install-and-observe tasks, submitted as Kiali screenshots — not verifiable here.
+- The Kubernetes-internals page of chapter 6 is conceptual (no build exercise).
+- Chapter 6 material read via the built-in browser (course site is an SPA; plain fetch returns only the shell).
+- GitHub submission still pending; user is handling gh authentication.

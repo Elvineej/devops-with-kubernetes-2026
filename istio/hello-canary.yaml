@@ -1,0 +1,90 @@
+# Exercise 5.3 — canary traffic split with the Gateway API under Istio.
+# Two versioned deployments/services and an HTTPRoute that sends 75% of
+# traffic to v1 and 25% to v2. Visualise the split in Kiali.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-dep-v1
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hello
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: hello
+        version: v1
+    spec:
+      containers:
+        - name: seedimage
+          image: mluukkai/hello:1
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello-svc-v1
+spec:
+  type: ClusterIP
+  selector:
+    app: hello
+    version: v1
+  ports:
+    - port: 80
+      protocol: TCP
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-dep-v2
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hello
+      version: v2
+  template:
+    metadata:
+      labels:
+        app: hello
+        version: v2
+    spec:
+      containers:
+        - name: seedimage
+          image: mluukkai/hello:2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello-svc-v2
+spec:
+  type: ClusterIP
+  selector:
+    app: hello
+    version: v2
+  ports:
+    - port: 80
+      protocol: TCP
+      targetPort: 8080
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: hello
+spec:
+  parentRefs:
+    - name: hello-gateway
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /
+      backendRefs:
+        - name: hello-svc-v1
+          port: 80
+          weight: 75
+        - name: hello-svc-v2
+          port: 80
+          weight: 25
