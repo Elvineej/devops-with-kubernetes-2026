@@ -65,6 +65,12 @@ Extract official course material using UTF-8 encoding, identify exercise require
 - The full verification script's first run reported two failures: the old `default` deployments and the reminder Job. Both were fixed and verified with focused checks; a complete second run has not been performed.
 - GKE exercises remain local scaffolding because no Google Cloud project is available. GitHub releases and course submissions remain pending because GitHub authentication is unavailable.
 
+## Update 2026-12-18 — GitHub repository
+
+- Public repository created: https://github.com/Elvineej/devops-with-kubernetes-2026.
+- Local `main` pushed to GitHub. Releases for exercises 1.1–1.9 were published and linked from the README.
+- Remaining exercise releases and all course submissions are pending. GKE scaffolding remains local and undeployed.
+
 ## Update 2026-12-18 — exercises 2.1 to 2.10 implemented
 - Implemented exercises 2.1 through 2.10; 72 automated tests pass locally across six applications.
 - New services: `todo-backend` (todos in Postgres, request logging, 140 character limit) and `todo-cron` (hourly Wikipedia reminder CronJob).

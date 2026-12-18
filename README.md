@@ -21,15 +21,15 @@ Each application keeps its own `manifests/` directory with the `Deployment`,
 
 | Exercise | Directory | Release |
 | --- | --- | --- |
-| 1.1 Getting started | [`log-output/`](log-output) | _pending_ |
-| 1.2 The project, step 1 | [`todo-app/`](todo-app) | _pending_ |
-| 1.3 Declarative approach | [`log-output/manifests/`](log-output/manifests) | _pending_ |
-| 1.4 The project, step 2 | [`todo-app/manifests/`](todo-app/manifests) | _pending_ |
-| 1.5 Project, step 3 | [`todo-app/`](todo-app) | _pending_ |
-| 1.6 The project, step 4 | [`todo-app/manifests/`](todo-app/manifests) | _pending_ |
-| 1.7 External access | [`log-output/manifests/`](log-output/manifests) | _pending_ |
-| 1.8 The project, step 5 | [`todo-app/manifests/`](todo-app/manifests) | _pending_ |
-| 1.9 Project, step 5 / Ping-pong | [`ping-pong/`](ping-pong) | _pending_ |
+| 1.1 Getting started | [`log-output/`](log-output) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.1) |
+| 1.2 The project, step 1 | [`todo-app/`](todo-app) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.2) |
+| 1.3 Declarative approach | [`log-output/manifests/`](log-output/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.3) |
+| 1.4 The project, step 2 | [`todo-app/manifests/`](todo-app/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.4) |
+| 1.5 Project, step 3 | [`todo-app/`](todo-app) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.5) |
+| 1.6 The project, step 4 | [`todo-app/manifests/`](todo-app/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.6) |
+| 1.7 External access | [`log-output/manifests/`](log-output/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.7) |
+| 1.8 The project, step 5 | [`todo-app/manifests/`](todo-app/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.8) |
+| 1.9 Project, step 5 / Ping-pong | [`ping-pong/`](ping-pong) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.9) |
 | 1.10 Even more services | [`log-output/`](log-output) | _pending_ |
 | 1.11 Persisting data | [`manifests/`](manifests) | _pending_ |
 | 1.12 The project, step 6 | [`todo-app/`](todo-app) | _pending_ |
@@ -88,3 +88,59 @@ memory:
 The Postgres passwords in the committed `Secret` manifests are local
 development credentials for this course cluster and are not used anywhere
 else.
+
+## Exercise 3.9 — DBaaS vs. DIY database
+
+This project runs PostgreSQL itself, as a `StatefulSet` with a
+`PersistentVolumeClaim` (the DIY approach). The alternative is a managed
+database service (DBaaS) such as Google Cloud SQL. The meaningful
+differences:
+
+### Setup
+
+- **DIY**: a `StatefulSet`, a headless `Service`, a `Secret` and a volume
+  claim — all version-controlled and applied with the rest of the manifests.
+  No extra provisioning step and no cost beyond the node and disk already in
+  the cluster. The work is in getting the configuration right.
+- **DBaaS**: provisioned through the cloud console, `gcloud` or Terraform,
+  then connected to (for Cloud SQL, usually via the Cloud SQL Auth Proxy or a
+  private IP). More moving parts to wire up the first time, and it is billed
+  as a separate always-on resource with its own instance and storage charges,
+  typically well above the cost of a self-hosted pod.
+
+### Maintenance
+
+- **DIY**: every upgrade, security patch, failover and scaling decision is
+  the team's responsibility. Bumping the Postgres image is a redeploy that has
+  to be tested; a node failure can take the database down until the pod
+  reschedules and the volume reattaches.
+- **DBaaS**: minor-version patching, monitoring and high availability are
+  handled by the provider. Upgrades and failover are configuration options
+  rather than engineering work. The trade-off is less control over versions
+  and tuning, and lock-in to the provider's way of doing things.
+
+### Backups
+
+- **DIY**: nothing exists until it is built. Exercise 3.10 will add a `CronJob`
+  that runs `pg_dump` and uploads the dump to Cloud Storage.
+  Restoring means fetching a dump and running `psql`/`pg_restore` by hand.
+  Backups are only as reliable as that job and need to be tested.
+- **DBaaS**: automated daily backups and point-in-time recovery are built in
+  and restored from the console or an API call, usually with retention
+  policies and cross-region options. Far less to get wrong.
+
+### Summary
+
+DIY is cheaper, fully under version control and provider-agnostic, at the
+cost of owning every operational concern — patching, availability and
+backups. DBaaS costs more and gives up some control, but removes most of the
+operational burden and comes with tested backup and recovery. For a small
+course project the DIY StatefulSet is appropriate; for production data where
+downtime and data loss are expensive, the managed service usually earns its
+price.
+
+## Deploying to Google Kubernetes Engine (chapter 3)
+
+The GKE exercises are in progress locally and have not been deployed. They
+require a Google Cloud project with billing enabled. Exercise 3.12 also
+requires a screenshot of GKE logs after a todo is created.
