@@ -65,9 +65,9 @@ foreach ($ex in $targets) {
     git push -f origin $tag 2>$null 1>$null
     gh release view $tag 2>$null 1>$null
     if ($LASTEXITCODE -ne 0) {
-        gh release create $tag --title "Exercise $ex" --notes $note --target $sha 2>$null 1>$null
+        $out = gh release create $tag --title "Exercise $ex" --notes $note 2>&1
         if ($LASTEXITCODE -eq 0) { Write-Host "    released $tag ($sha)" -ForegroundColor Green }
-        else { Write-Host "    could not release $tag" -ForegroundColor Red }
+        else { Write-Host "    could not release $tag -> $out" -ForegroundColor Red }
     } else {
         Write-Host "    $tag already released, skipping" -ForegroundColor DarkGray
     }
