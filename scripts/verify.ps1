@@ -15,17 +15,32 @@ function Step($message) { Write-Host "==> $message" -ForegroundColor Cyan }
 function Pass($message) { Write-Host "    PASS $message" -ForegroundColor Green }
 function Fail($message) { Write-Host "    FAIL $message" -ForegroundColor Red; $failures.Add($message) }
 
+# Native commands write progress to stderr, which PowerShell turns into a
+# terminating error while $ErrorActionPreference is 'Stop'. Run them with the
+# preference relaxed and judge them by their exit code instead.
+function Invoke-Native($file, $arguments) {
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $output = & $file @arguments 2>&1 | Out-String
+        $code = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previous
+    }
+    return [pscustomobject]@{ Output = $output; ExitCode = $code }
+}
+
 function Invoke-Checked($file, $arguments) {
-    $output = & $file @arguments 2>&1
-    if ($LASTEXITCODE -ne 0) { throw "$file $($arguments -join ' ') failed:`n$output" }
-    return $output
+    $result = Invoke-Native $file $arguments
+    if ($result.ExitCode -ne 0) { throw "$file $($arguments -join ' ') failed:`n$($result.Output)" }
+    return $result.Output
 }
 
 # ---------------------------------------------------------------- unit tests
 Step 'Unit tests'
 foreach ($suite in @('log-output/writer', 'log-output/reader', 'ping-pong', 'todo-app')) {
-    $output = & python -m unittest discover -s (Join-Path $root $suite) 2>&1
-    if ($LASTEXITCODE -eq 0) { Pass "$suite" } else { Fail "$suite unit tests:`n$output" }
+    $result = Invoke-Native 'python' @('-m', 'unittest', 'discover', '-s', (Join-Path $root $suite))
+    if ($result.ExitCode -eq 0) { Pass "$suite" } else { Fail "$suite unit tests:`n$($result.Output)" }
 }
 
 # ------------------------------------------------------------------- images
@@ -85,13 +100,25 @@ function Use-PortForward($target, $localPort, $remotePort, [scriptblock]$body) {
 }
 
 function Get-Body($url) {
-    return (Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 10).Content
+    try {
+        return (Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 10).Content
+    } catch {
+        return "REQUEST FAILED: $($_.Exception.Message)"
+    }
+}
+
+function Get-Response($url, $timeout = 30) {
+    try {
+        return Invoke-WebRequest $url -UseBasicParsing -TimeoutSec $timeout
+    } catch {
+        return $null
+    }
 }
 
 # ------------------------------------------------------- exercise 1.10/1.11
 Step 'Exercise 1.10 — writer and reader share a file'
 $writerLogs = Invoke-Checked 'kubectl' @('logs', 'deployment/log-output', '-c', 'writer', '--tail=3')
-if (($writerLogs | Out-String) -match '\d{4}-\d{2}-\d{2}T[\d:.]+Z: [0-9a-f-]{36}') {
+if ($writerLogs -match '\d{4}-\d{2}-\d{2}T[\d:.]+Z: [0-9a-f-]{36}') {
     Pass 'writer logs timestamped identifier'
 } else {
     Fail "writer logs unexpected:`n$writerLogs"
@@ -154,14 +181,14 @@ Use-PortForward 'service/todo-app-svc' 18082 80 {
         if ($page -match [regex]::Escape($needle)) { Pass "page contains $needle" } else { Fail "page is missing $needle" }
     }
 
-    $first = Invoke-WebRequest 'http://127.0.0.1:18082/image' -UseBasicParsing -TimeoutSec 30
-    if ($first.StatusCode -eq 200 -and $first.RawContentLength -gt 1000) {
+    $first = Get-Response 'http://127.0.0.1:18082/image'
+    if ($null -ne $first -and $first.StatusCode -eq 200 -and $first.RawContentLength -gt 1000) {
         Pass "image served ($($first.RawContentLength) bytes, source $($first.Headers['X-Image-Source']))"
     } else {
         Fail "image response unexpected (status $($first.StatusCode))"
     }
-    $second = Invoke-WebRequest 'http://127.0.0.1:18082/image' -UseBasicParsing -TimeoutSec 30
-    if ($second.Headers['X-Image-Source'] -eq 'cache') {
+    $second = Get-Response 'http://127.0.0.1:18082/image'
+    if ($null -ne $second -and $second.Headers['X-Image-Source'] -eq 'cache') {
         Pass 'second request served from the cache'
     } else {
         Fail "second request was not cached (source $($second.Headers['X-Image-Source']))"
@@ -172,8 +199,8 @@ Step 'Exercise 1.12 — the cached image survives a pod restart'
 Invoke-Checked 'kubectl' @('rollout', 'restart', 'deployment/todo-app') | Out-Null
 Invoke-Checked 'kubectl' @('rollout', 'status', 'deployment/todo-app', '--timeout=180s') | Out-Null
 Use-PortForward 'service/todo-app-svc' 18082 80 {
-    $response = Invoke-WebRequest 'http://127.0.0.1:18082/image' -UseBasicParsing -TimeoutSec 30
-    if ($response.Headers['X-Image-Source'] -eq 'cache') {
+    $response = Get-Response 'http://127.0.0.1:18082/image'
+    if ($null -ne $response -and $response.Headers['X-Image-Source'] -eq 'cache') {
         Pass 'image came from the persistent volume after the restart'
     } else {
         Fail "image was re-downloaded after the restart (source $($response.Headers['X-Image-Source']))"
