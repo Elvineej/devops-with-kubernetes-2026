@@ -9,6 +9,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -205,6 +206,24 @@ class ServerTest(unittest.TestCase):
     def test_health_endpoint(self):
         with urlopen(self.url + '/healthz', timeout=5) as response:
             self.assertEqual(response.read(), b'ok')
+        with urlopen(self.url + '/readyz', timeout=5) as response:
+            self.assertEqual(response.read(), b'ready')
+
+    def test_break_button_makes_the_process_unhealthy(self):
+        with urlopen(self.url + '/', timeout=5) as response:
+            self.assertIn('Break the app', response.read().decode('utf-8'))
+        request = Request(self.url + '/break', data=b'', method='POST')
+        with urlopen(request, timeout=5) as response:
+            self.assertEqual(response.status, 200)
+        with self.assertRaises(HTTPError) as error:
+            urlopen(self.url + '/healthz', timeout=5)
+        self.assertEqual(error.exception.code, 500)
+        with self.assertRaises(HTTPError) as error:
+            urlopen(self.url + '/readyz', timeout=5)
+        self.assertEqual(error.exception.code, 503)
+        with self.assertRaises(HTTPError) as error:
+            urlopen(self.url + '/', timeout=5)
+        self.assertEqual(error.exception.code, 503)
 
 
 STUB_BACKEND = """

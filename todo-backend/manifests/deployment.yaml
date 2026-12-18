@@ -18,7 +18,7 @@ spec:
         runAsGroup: 10001
       containers:
         - name: todo-backend
-          image: todo-backend:2.8
+          image: todo-backend:4.2
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
@@ -46,7 +46,13 @@ spec:
                   key: POSTGRES_PASSWORD
           readinessProbe:
             httpGet:
-              path: /healthz
+              path: /readyz
               port: 3000
             initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            initialDelaySeconds: 5
             periodSeconds: 5

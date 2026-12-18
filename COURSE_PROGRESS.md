@@ -71,6 +71,12 @@ Extract official course material using UTF-8 encoding, identify exercise require
 - Local `main` pushed to GitHub. Releases for exercises 1.1–1.9 were published and linked from the README.
 - Remaining exercise releases and all course submissions are pending. GKE scaffolding remains local and undeployed.
 
+## Update 2026-12-18 — exercises 4.1 and 4.2
+
+- Exercise 4.1 outage test passed in k3d: with Ping-pong PostgreSQL scaled to zero, Ping-pong was 0/1 ready and Log output was 1/2 ready. Both returned to full readiness after PostgreSQL was restored, with no application restarts.
+- Exercise 4.2 added backend database readiness, frontend dependency readiness, a break button, and a liveness probe. Unit tests passed. In k3d, pressing the button caused two failed liveness probes, one container restart, and recovery to ready.
+- These local checks do not constitute official course submission or acceptance.
+
 ## Update 2026-12-18 — exercises 2.1 to 2.10 implemented
 - Implemented exercises 2.1 through 2.10; 72 automated tests pass locally across six applications.
 - New services: `todo-backend` (todos in Postgres, request logging, 140 character limit) and `todo-cron` (hourly Wikipedia reminder CronJob).

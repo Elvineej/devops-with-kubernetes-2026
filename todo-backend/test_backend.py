@@ -105,6 +105,14 @@ class BackendHTTPTest(unittest.TestCase):
         with urlopen(self.url + '/healthz', timeout=5) as response:
             self.assertEqual(response.read(), b'ok')
 
+    def test_readiness_depends_on_database(self):
+        with urlopen(self.url + '/readyz', timeout=5) as response:
+            self.assertEqual(response.read(), b'ready')
+        self.store.list = lambda: (_ for _ in ()).throw(ConnectionError('database down'))
+        with self.assertRaises(HTTPError) as error:
+            urlopen(self.url + '/readyz', timeout=5)
+        self.assertEqual(error.exception.code, 503)
+
 
 class FakeCursor:
     def __init__(self, connection):

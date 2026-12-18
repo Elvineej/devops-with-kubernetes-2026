@@ -99,6 +99,9 @@ def page(todos=None, notice=None):
   <ul>
 {items}
   </ul>
+  <form method="post" action="/break">
+    <button type="submit">Break the app</button>
+  </form>
 </body>
 </html>
 """
@@ -113,7 +116,27 @@ def render_page():
 
 
 class Handler(BaseHTTPRequestHandler):
+    healthy = True
+
     def do_GET(self):
+        if self.path == '/healthz':
+            status = 200 if self.healthy else 500
+            self.respond(status, b'ok' if self.healthy else b'broken', 'text/plain; charset=utf-8')
+            return
+        if self.path == '/readyz':
+            if not self.healthy:
+                self.respond(503, b'application broken', 'text/plain; charset=utf-8')
+                return
+            try:
+                backend.list_todos()
+            except backend.BackendUnavailable:
+                self.respond(503, b'todo backend unavailable', 'text/plain; charset=utf-8')
+                return
+            self.respond(200, b'ready', 'text/plain; charset=utf-8')
+            return
+        if not self.healthy:
+            self.respond(503, b'application broken', 'text/plain; charset=utf-8')
+            return
         if self.path == '/':
             self.respond(200, render_page().encode('utf-8'), 'text/html; charset=utf-8')
             return
@@ -124,12 +147,17 @@ class Handler(BaseHTTPRequestHandler):
                 return
             self.respond(200, data, 'image/jpeg', {'X-Image-Source': source})
             return
-        if self.path == '/healthz':
-            self.respond(200, b'ok', 'text/plain; charset=utf-8')
-            return
         self.send_error(404)
 
     def do_POST(self):
+        if self.path == '/break':
+            type(self).healthy = False
+            self.respond(200, b'Application broken; Kubernetes will restart this pod.',
+                         'text/plain; charset=utf-8')
+            return
+        if not self.healthy:
+            self.respond(503, b'application broken', 'text/plain; charset=utf-8')
+            return
         if self.path != '/todos':
             self.send_error(404)
             return

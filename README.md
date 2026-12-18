@@ -44,6 +44,8 @@ Each application keeps its own `manifests/` directory with the `Deployment`,
 | 2.8 The project, step 11 | [`todo-backend/manifests/`](todo-backend/manifests) | _pending_ |
 | 2.9 The project, step 12 | [`todo-cron/`](todo-cron) | _pending_ |
 | 2.10 The project, step 13 | [`todo-backend/`](todo-backend) | _pending_ |
+| 4.1 Readiness probe | [`ping-pong/`](ping-pong), [`log-output/`](log-output) | _pending_ |
+| 4.2 The project, step 21 | [`todo-app/`](todo-app), [`todo-backend/`](todo-backend) | _pending_ |
 
 Release links are filled in once the GitHub remote is configured and a release
 is published for each exercise.

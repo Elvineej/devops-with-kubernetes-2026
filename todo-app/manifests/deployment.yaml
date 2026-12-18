@@ -23,7 +23,7 @@ spec:
             claimName: todo-image-claim
       containers:
         - name: todo-app
-          image: todo-app:2.6
+          image: todo-app:4.2
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:
@@ -32,10 +32,17 @@ spec:
             - containerPort: 3000
           readinessProbe:
             httpGet:
-              path: /healthz
+              path: /readyz
               port: 3000
             initialDelaySeconds: 3
             periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 2
           volumeMounts:
             - name: image-cache
               mountPath: /cache

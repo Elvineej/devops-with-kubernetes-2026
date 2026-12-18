@@ -32,6 +32,15 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == '/healthz':
             self.respond(200, b'ok', 'text/plain; charset=utf-8')
             return
+        if self.path == '/readyz':
+            try:
+                self.server.store.list()
+            except Exception as error:
+                self.log_event('warning', f'database readiness failed: {error}')
+                self.respond(503, b'database unavailable', 'text/plain; charset=utf-8')
+                return
+            self.respond(200, b'ready', 'text/plain; charset=utf-8')
+            return
         self.log_event('warning', f'unknown path {self.path}')
         self.send_error(404)
 
