@@ -1,0 +1,22 @@
+# Exercise 4.8 — move the project to GitOps. Only the main branch is deployed.
+# Points ArgoCD at the GKE project overlay (Kustomize).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: project
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Elvineej/devops-with-kubernetes-2026
+    path: gke/project/overlays/project
+    targetRevision: HEAD
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: project
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

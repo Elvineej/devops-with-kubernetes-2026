@@ -1,0 +1,15 @@
+# Exercise 4.9 — staging overlay. Broadcaster only logs (empty webhook URL).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: project-staging
+resources:
+  - ../../base
+  - ../../../../todo-broadcaster/manifests
+patches:
+  - target:
+      kind: Secret
+      name: broadcaster-webhook
+    patch: |
+      - op: replace
+        path: /stringData/GENERIC_WEBHOOK_URL
+        value: ""

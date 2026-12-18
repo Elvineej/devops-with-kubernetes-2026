@@ -1,0 +1,26 @@
+# Exercise 4.7 — move Log output to GitOps with ArgoCD.
+# Install ArgoCD, then apply this. On each commit to the repo, ArgoCD syncs
+# the manifests under the given path to the cluster automatically.
+#   kubectl create namespace argocd
+#   kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+#   kubectl apply -f argocd/log-output-application.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: log-output
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Elvineej/devops-with-kubernetes-2026
+    path: log-output/manifests
+    targetRevision: HEAD
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: exercises
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

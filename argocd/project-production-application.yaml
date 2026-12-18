@@ -1,0 +1,23 @@
+# Exercise 4.9 — production environment. Only tagged commits deploy here.
+# targetRevision tracks the latest semver-style tag; ArgoCD redeploys when a
+# new tag is pushed.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: project-production
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Elvineej/devops-with-kubernetes-2026
+    path: gke/project/overlays/production
+    targetRevision: "*"   # latest tag; see https://argo-cd.readthedocs.io tracking strategies
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: project-production
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,24 @@
+# Exercise 4.4 — revert the canary if the namespace's total CPU usage rate
+# rises above a threshold within 5 minutes. Pick a threshold that is high
+# enough not to trip on normal load but low enough to catch a runaway version;
+# 0.5 cores is a reasonable starting point for this small namespace.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: namespace-cpu
+  namespace: exercises
+spec:
+  metrics:
+    - name: namespace-cpu
+      initialDelay: 1m
+      interval: 1m
+      count: 5            # evaluated over 5 minutes
+      successCondition: result < 0.5
+      failureLimit: 0     # any breach fails the analysis and reverts the rollout
+      provider:
+        prometheus:
+          # Point at your Prometheus service; find it with
+          #   kubectl describe svc -n monitoring
+          address: http://prom-prometheus-server.monitoring:80
+          query: |
+            sum(rate(container_cpu_usage_seconds_total{namespace="exercises"}[5m]))

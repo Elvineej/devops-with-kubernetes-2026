@@ -110,3 +110,13 @@ Extract official course material using UTF-8 encoding, identify exercise require
 - The Kubernetes-internals page of chapter 6 is conceptual (no build exercise).
 - Chapter 6 material read via the built-in browser (course site is an SPA; plain fetch returns only the shell).
 - GitHub submission still pending; user is handling gh authentication.
+
+## Update 2026-12-18 — chapter 5 gaps completed (other agent stopped)
+- The other agent stopped after 4.1, 4.2, 4.5; took over the rest of chapter 5.
+- 4.6 broadcaster: new standalone service (NATS queue group → external chat webhook, no duplicates when scaled to 6); backend now publishes todo events to NATS via a dependency-free events.py helper (best-effort, never blocks a save). Unit tests pass (broadcaster 8, backend 28 including events).
+- 4.4 canary: Argo Rollouts Rollout + CPU-based AnalysisTemplate for Ping-pong under chapter5/canary/.
+- 4.3 Prometheus: query recorded in CHAPTER5.md (cluster-only, screenshot submission).
+- 4.7/4.8/4.9 GitOps: ArgoCD Application manifests under argocd/ plus staging and production overlays under gke/project/overlays/.
+- All chapter 5 items need a live cluster (Argo Rollouts/ArgoCD/NATS/Prometheus) and are not verified here; 4.1/4.2/4.5 are the other agent's.
+- Full local test sweep green across all 8 services.
+- Course coverage now: chapters 1-2 implemented+tested; 3 scaffolded; 4.x (chapter 5) implemented/scaffolded; 5.1 implemented, 5.2-5.3 scaffolded (chapter 6). Remaining: GKE deployment + all GitHub submissions, both blocked on the user.

@@ -1,0 +1,23 @@
+# Exercise 4.9 — staging environment. Each commit to main deploys here (HEAD).
+# The broadcaster in staging only logs messages (set GENERIC_WEBHOOK_URL empty
+# in the staging overlay) rather than forwarding them.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: project-staging
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Elvineej/devops-with-kubernetes-2026
+    path: gke/project/overlays/staging
+    targetRevision: HEAD
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: project-staging
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
 
 from store import EmptyTodo, MAX_LENGTH, MemoryTodoStore, PostgresTodoStore, TodoTooLong
+import events
 
 MAX_BODY_BYTES = 64 * 1024
 
@@ -76,6 +77,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(400, 'A todo must not be empty')
             return
         self.log_event('info', f'created todo: {created}')
+        events.publish('created', created)
         self.respond(201, json.dumps({'todo': created}).encode('utf-8'), 'application/json')
 
     def do_PUT(self):
@@ -88,6 +90,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404, 'Todo not found')
             return
         self.log_event('info', f'marked todo {todo_id} done')
+        events.publish('updated', f'todo {todo_id} done')
         self.respond(200, json.dumps({'id': todo_id, 'done': True}).encode('utf-8'),
                      'application/json')
 

@@ -1,0 +1,8 @@
+# Exercise 4.9 — production overlay. Broadcaster forwards to the real service.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: project-production
+resources:
+  - ../../base
+  - ../../../../todo-broadcaster/manifests
+  - backup-cronjob.yaml
