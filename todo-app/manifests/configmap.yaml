@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: todo-app-config
+  namespace: project
+data:
+  PORT: "3000"
+  IMAGE_URL: https://picsum.photos/1200
+  IMAGE_FILE: /cache/image.jpg
+  IMAGE_MAX_AGE_SECONDS: "600"
+  TODO_MAX_LENGTH: "140"
+  TODO_BACKEND_URL: http://todo-backend-svc/todos

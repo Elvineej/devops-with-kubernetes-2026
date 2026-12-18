@@ -7,10 +7,12 @@ Student: Elvin Elakkattu Joseph.
 
 | Directory | Description |
 | --- | --- |
-| [`log-output/`](log-output) | "Log output" application. Split into a [`writer/`](log-output/writer) container that appends a timestamped random identifier to a shared file every five seconds and a [`reader/`](log-output/reader) container that serves the latest line over HTTP. |
-| [`ping-pong/`](ping-pong) | "Ping-pong" application. Answers `GET /pingpong` with `pong <n>` and persists the request total into a shared persistent volume. |
-| [`todo-app/`](todo-app) | The course project. Serves the todo page with an input field, a send button and a todo list, plus a random image cached on a persistent volume for ten minutes. |
-| [`manifests/`](manifests) | Cluster-level `PersistentVolume` and `PersistentVolumeClaim` definitions, kept apart from the applications because volumes are maintained by cluster administrators. |
+| [`log-output/`](log-output) | "Log output" application, namespace `exercises`. A [`writer/`](log-output/writer) container appends a timestamped random identifier to a shared file every five seconds; a [`reader/`](log-output/reader) container serves the latest line, the ConfigMap file and env variable, and the pong total it reads from Ping-pong over HTTP. |
+| [`ping-pong/`](ping-pong) | "Ping-pong" application, namespace `exercises`. Answers `GET /pingpong` with `pong <n>`, exposes the total at `GET /pings`, and stores the counter in a Postgres StatefulSet. |
+| [`todo-app/`](todo-app) | The course project front end, namespace `project`. Renders the todo page and form, and caches a random image on a persistent volume for ten minutes. |
+| [`todo-backend/`](todo-backend) | The project's todo service, namespace `project`. `GET /todos` and `POST /todos` backed by a Postgres StatefulSet, with request logging and a 140 character limit. |
+| [`todo-cron/`](todo-cron) | Hourly `CronJob` that adds a "Read &lt;URL&gt;" todo for a random Wikipedia article. |
+| [`manifests/`](manifests) | Cluster-level `Namespace` and `PersistentVolume` definitions, kept apart from the applications because they are maintained by cluster administrators. |
 
 Each application keeps its own `manifests/` directory with the `Deployment`,
 `Service` and `Ingress` resources it owns.
@@ -32,6 +34,16 @@ Each application keeps its own `manifests/` directory with the `Deployment`,
 | 1.11 Persisting data | [`manifests/`](manifests) | _pending_ |
 | 1.12 The project, step 6 | [`todo-app/`](todo-app) | _pending_ |
 | 1.13 The project, step 7 | [`todo-app/`](todo-app) | _pending_ |
+| 2.1 Connecting pods | [`log-output/reader/`](log-output/reader) | _pending_ |
+| 2.2 The project, step 8 | [`todo-backend/`](todo-backend) | _pending_ |
+| 2.3 Keep them separated | [`manifests/`](manifests) | _pending_ |
+| 2.4 The project, step 9 | [`manifests/`](manifests) | _pending_ |
+| 2.5 Documentation and ConfigMaps | [`log-output/manifests/`](log-output/manifests) | _pending_ |
+| 2.6 The project, step 10 | [`todo-app/manifests/`](todo-app/manifests) | _pending_ |
+| 2.7 Stateful applications | [`ping-pong/manifests/`](ping-pong/manifests) | _pending_ |
+| 2.8 The project, step 11 | [`todo-backend/manifests/`](todo-backend/manifests) | _pending_ |
+| 2.9 The project, step 12 | [`todo-cron/`](todo-cron) | _pending_ |
+| 2.10 The project, step 13 | [`todo-backend/`](todo-backend) | _pending_ |
 
 Release links are filled in once the GitHub remote is configured and a release
 is published for each exercise.
@@ -54,4 +66,25 @@ python -m unittest discover -s log-output/writer
 python -m unittest discover -s log-output/reader
 python -m unittest discover -s ping-pong
 python -m unittest discover -s todo-app
+python -m unittest discover -s todo-backend
+python -m unittest discover -s todo-cron
 ```
+
+Exercise 2.10 also expects the rejected todos to be visible in Grafana. The
+monitoring stack is installed separately, because it needs roughly 2 GB of
+memory:
+
+```powershell
+./scripts/install-monitoring.ps1
+```
+
+## Namespaces
+
+| Namespace | Contents |
+| --- | --- |
+| `exercises` | Log output, Ping-pong and the Ping-pong database. |
+| `project` | Todo app, todo backend, the todo database and the reminder CronJob. |
+
+The Postgres passwords in the committed `Secret` manifests are local
+development credentials for this course cluster and are not used anywhere
+else.

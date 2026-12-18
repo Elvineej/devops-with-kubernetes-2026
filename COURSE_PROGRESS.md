@@ -53,3 +53,13 @@ Extract official course material using UTF-8 encoding, identify exercise require
 - `scripts/verify.ps1` performs the full build, import, apply and HTTP verification in one run on the Windows host.
 - Implemented and locally unit-tested assessed exercises: 13/55. Runtime-verified in the cluster: 9/55 (1.1-1.9).
 - GitHub authentication, releases and official submissions remain pending.
+
+## Update 2026-12-18 — exercises 2.1 to 2.10 implemented
+- Implemented exercises 2.1 through 2.10; 72 automated tests pass locally across six applications.
+- New services: `todo-backend` (todos in Postgres, request logging, 140 character limit) and `todo-cron` (hourly Wikipedia reminder CronJob).
+- Log output and Ping-pong now talk over HTTP instead of a shared volume, and both counters live in Postgres StatefulSets.
+- Workloads moved into the `exercises` and `project` namespaces.
+- Implemented and locally unit-tested assessed exercises: 23/55. Runtime-verified in the cluster: 9/55 (1.1-1.9).
+- Exercises 3.1 to 3.12 require Google Kubernetes Engine and were not started: billable infrastructure needs explicit authorization.
+- Chapter 5 and 6 material has not been retrieved, so the remaining 20 exercises are not yet identified.
+- GitHub authentication, releases and official submissions remain pending.

@@ -106,3 +106,21 @@ GitHub authentication is unavailable. Arena backends are unavailable. Neither bl
 ### Repository requirements
 - `README.md` added with the application directories and the exercise table required by the course.
 - GitHub remote, releases and official submissions: still PENDING (GitHub CLI is unauthenticated).
+
+## Exercises 2.1 to 2.10 implementation (2026-12-18)
+
+All six applications pass their automated tests locally: 72 tests in total
+(writer 4, reader 11, ping-pong 10, todo-app 23, todo-backend 19, todo-cron 5).
+Cluster runtime verification for every item below is PENDING until
+`scripts/verify.ps1` is run on the Windows host.
+
+- 2.1 Connecting pods — the reader reads the pong total from `GET /pings` over HTTP; the shared volume between Log output and Ping-pong has been removed.
+- 2.2 The project, step 8 — new `todo-backend` service with `GET /todos` and `POST /todos`; the todo app renders the list server side and posts the form to the backend.
+- 2.3 Keep them separated — namespace `exercises` holds Log output, Ping-pong and the Ping-pong database.
+- 2.4 The project, step 9 — namespace `project` holds the todo app, the todo backend, the todo database and the CronJob.
+- 2.5 Documentation and ConfigMaps — `log-output-config` defines `information.txt` as a mounted file and `MESSAGE` as an environment variable; both are printed above the status line.
+- 2.6 The project, step 10 — every project setting comes from `todo-app-config` or the deployment; a test asserts that no service host is hard coded.
+- 2.7 Stateful applications — `ping-pong-postgres` StatefulSet with one replica stores the counter in the `pings` table.
+- 2.8 The project, step 11 — `todo-postgres` StatefulSet with one replica stores the todos; the backend reads its credentials from a Secret.
+- 2.9 The project, step 12 — `todo-reminder` CronJob runs hourly, follows the `Special:Random` redirect and posts `Read <URL>`.
+- 2.10 The project, step 13 — the backend logs every request, every created todo and every rejection, and enforces the 140 character limit in the database schema as well. `scripts/install-monitoring.ps1` installs Prometheus, Loki and Grafana.

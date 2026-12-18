@@ -1,23 +1,21 @@
-"""Todo application: serves the todo page and a cached random image."""
+"""Todo application: serves the todo page, the cached image and the submit form."""
 import html
 import os
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
+from urllib.parse import parse_qs
 from urllib.request import urlopen
+
+import backend
 
 IMAGE_URL = os.environ.get('IMAGE_URL', 'https://picsum.photos/1200')
 IMAGE_FILE = Path(os.environ.get('IMAGE_FILE', '/cache/image.jpg'))
 IMAGE_MAX_AGE_SECONDS = float(os.environ.get('IMAGE_MAX_AGE_SECONDS', '600'))
 FETCH_TIMEOUT_SECONDS = float(os.environ.get('FETCH_TIMEOUT_SECONDS', '10'))
-TODO_MAX_LENGTH = 140
-
-TODOS = [
-    'Finish the Kubernetes exercises',
-    'Read about persistent volumes',
-    'Buy more coffee',
-]
+TODO_MAX_LENGTH = int(os.environ.get('TODO_MAX_LENGTH', '140'))
+MAX_BODY_BYTES = 64 * 1024
 
 fetch_lock = Lock()
 
@@ -68,8 +66,12 @@ def cached_image(image_file=None, max_age=None, downloader=None):
         return data, 'download'
 
 
-def page():
-    items = '\n'.join(f'      <li>{html.escape(todo)}</li>' for todo in TODOS)
+def page(todos=None, notice=None):
+    if todos:
+        items = '\n'.join(f'      <li>{html.escape(todo)}</li>' for todo in todos)
+    else:
+        items = '      <li class="empty">No todos yet.</li>'
+    banner = f'  <p class="notice">{html.escape(notice)}</p>\n' if notice else ''
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -83,12 +85,14 @@ def page():
     input {{ flex: 1; padding: 0.5rem; font-size: 1rem; }}
     button {{ padding: 0.5rem 1rem; font-size: 1rem; }}
     ul {{ padding-left: 1.25rem; }}
+    .empty {{ color: #666; list-style: none; margin-left: -1.25rem; }}
+    .notice {{ background: #fff4e5; border-left: 4px solid #d97706; padding: 0.75rem; }}
   </style>
 </head>
 <body>
   <h1>Todo application</h1>
   <img src="/image" alt="Random image">
-  <form onsubmit="return false;">
+{banner}  <form method="post" action="/todos">
     <input type="text" name="todo" maxlength="{TODO_MAX_LENGTH}" placeholder="What needs doing?" required>
     <button type="submit">Send</button>
   </form>
@@ -100,10 +104,18 @@ def page():
 """
 
 
+def render_page():
+    try:
+        return page(backend.list_todos())
+    except backend.BackendUnavailable as error:
+        print(f'Could not read the todos: {error}', flush=True)
+        return page([], 'The todo service is unavailable, so the list cannot be shown.')
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == '/':
-            self.respond(200, page().encode('utf-8'), 'text/html; charset=utf-8')
+            self.respond(200, render_page().encode('utf-8'), 'text/html; charset=utf-8')
             return
         if self.path == '/image':
             data, source = cached_image()
@@ -116,6 +128,45 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(200, b'ok', 'text/plain; charset=utf-8')
             return
         self.send_error(404)
+
+    def do_POST(self):
+        if self.path != '/todos':
+            self.send_error(404)
+            return
+        length = int(self.headers.get('Content-Length') or 0)
+        if length > MAX_BODY_BYTES:
+            self.send_error(413, 'Request body is too large')
+            return
+        raw = self.rfile.read(length) if length else b''
+        fields = parse_qs(raw.decode('utf-8', errors='replace'), keep_blank_values=True)
+        content = (fields.get('todo') or [''])[0]
+        try:
+            backend.create_todo(content)
+        except backend.TodoRejected as error:
+            print(f'The backend rejected a todo: {error}', flush=True)
+            self.respond(400, page(self.safe_todos(),
+                                   f'The todo was rejected. Todos must be 1 to '
+                                   f'{TODO_MAX_LENGTH} characters.').encode('utf-8'),
+                         'text/html; charset=utf-8')
+            return
+        except backend.BackendUnavailable as error:
+            print(f'Could not create a todo: {error}', flush=True)
+            self.respond(503, page(self.safe_todos(),
+                                   'The todo service is unavailable, '
+                                   'so the todo was not saved.').encode('utf-8'),
+                         'text/html; charset=utf-8')
+            return
+        self.send_response(303)
+        self.send_header('Location', '/')
+        self.send_header('Content-Length', '0')
+        self.end_headers()
+
+    @staticmethod
+    def safe_todos():
+        try:
+            return backend.list_todos()
+        except backend.BackendUnavailable:
+            return []
 
     def respond(self, status, body, content_type, extra_headers=None):
         self.send_response(status)
@@ -134,6 +185,7 @@ def main():
     port = int(os.environ.get('PORT', '3000'))
     with ThreadingHTTPServer(('0.0.0.0', port), Handler) as server:
         print(f'Server started in port {server.server_port}', flush=True)
+        print(f'Todo backend: {backend.BACKEND_URL}', flush=True)
         server.serve_forever()
 
 

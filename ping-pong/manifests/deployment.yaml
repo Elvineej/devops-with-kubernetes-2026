@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: ping-pong
+  namespace: exercises
 spec:
   replicas: 1
   selector:
@@ -15,22 +16,37 @@ spec:
       securityContext:
         runAsUser: 10001
         runAsGroup: 10001
-        fsGroup: 10001
-      volumes:
-        - name: shared-data
-          persistentVolumeClaim:
-            claimName: shared-claim
       containers:
         - name: ping-pong
-          image: ping-pong:1.11
+          image: ping-pong:2.7
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
           env:
             - name: PORT
               value: "3000"
-            - name: PINGS_FILE
-              value: /data/pings.txt
-          volumeMounts:
-            - name: shared-data
-              mountPath: /data
+            - name: POSTGRES_HOST
+              value: ping-pong-postgres-0.ping-pong-postgres-svc
+            - name: POSTGRES_PORT
+              value: "5432"
+            - name: POSTGRES_DATABASE
+              valueFrom:
+                secretKeyRef:
+                  name: ping-pong-postgres-secret
+                  key: POSTGRES_DB
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: ping-pong-postgres-secret
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ping-pong-postgres-secret
+                  key: POSTGRES_PASSWORD
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            initialDelaySeconds: 3
+            periodSeconds: 5

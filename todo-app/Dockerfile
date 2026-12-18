@@ -1,6 +1,6 @@
 FROM python:3.13-slim
 WORKDIR /app
-COPY main.py .
+COPY backend.py main.py ./
 ENV PORT=3000
 USER 10001
 EXPOSE 3000
