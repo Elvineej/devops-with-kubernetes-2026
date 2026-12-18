@@ -18,7 +18,7 @@ spec:
         runAsGroup: 10001
       containers:
         - name: todo-backend
-          image: todo-backend:4.2
+          image: todo-backend:4.5
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000

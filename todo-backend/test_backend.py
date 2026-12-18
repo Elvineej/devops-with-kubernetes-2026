@@ -75,6 +75,18 @@ class BackendHTTPTest(unittest.TestCase):
         self.post_todo('walk the dog', as_form=True)
         self.assertEqual(self.get_todos(), ['buy milk', 'walk the dog'])
 
+    def test_marks_a_todo_done_by_id(self):
+        self.post_todo('buy milk')
+        with urlopen(self.url + '/todos', timeout=5) as response:
+            items = json.loads(response.read())['items']
+        self.assertEqual(items, [{'id': 1, 'content': 'buy milk', 'done': False}])
+        request = Request(self.url + '/todos/1', data=b'', method='PUT')
+        with urlopen(request, timeout=5) as response:
+            self.assertEqual(json.loads(response.read()), {'id': 1, 'done': True})
+        with urlopen(self.url + '/todos', timeout=5) as response:
+            self.assertTrue(json.loads(response.read())['items'][0]['done'])
+        self.assertEqual(self.get_todos(), ['buy milk'])
+
     def test_rejects_a_too_long_todo(self):
         with self.assertRaises(HTTPError) as error:
             self.post_todo('a' * (MAX_LENGTH + 1))

@@ -68,7 +68,20 @@ def cached_image(image_file=None, max_age=None, downloader=None):
 
 def page(todos=None, notice=None):
     if todos:
-        items = '\n'.join(f'      <li>{html.escape(todo)}</li>' for todo in todos)
+        rows = []
+        for todo in todos:
+            if isinstance(todo, dict):
+                content = html.escape(str(todo['content']))
+                if todo.get('done'):
+                    rows.append(f'      <li><s>{content}</s> (Done)</li>')
+                else:
+                    todo_id = int(todo['id'])
+                    rows.append(f'      <li>{content} <form method="post" '
+                                f'action="/todos/{todo_id}/done">'
+                                '<button type="submit">Done</button></form></li>')
+            else:
+                rows.append(f'      <li>{html.escape(str(todo))}</li>')
+        items = '\n'.join(rows)
     else:
         items = '      <li class="empty">No todos yet.</li>'
     banner = f'  <p class="notice">{html.escape(notice)}</p>\n' if notice else ''
@@ -109,7 +122,7 @@ def page(todos=None, notice=None):
 
 def render_page():
     try:
-        return page(backend.list_todos())
+        return page(backend.list_items())
     except backend.BackendUnavailable as error:
         print(f'Could not read the todos: {error}', flush=True)
         return page([], 'The todo service is unavailable, so the list cannot be shown.')
@@ -158,6 +171,21 @@ class Handler(BaseHTTPRequestHandler):
         if not self.healthy:
             self.respond(503, b'application broken', 'text/plain; charset=utf-8')
             return
+        parts = self.path.strip('/').split('/')
+        if len(parts) == 3 and parts[0] == 'todos' and parts[1].isdigit() and parts[2] == 'done':
+            try:
+                backend.mark_done(int(parts[1]))
+            except backend.TodoRejected:
+                self.send_error(404, 'Todo not found')
+                return
+            except backend.BackendUnavailable:
+                self.send_error(503, 'Todo service unavailable')
+                return
+            self.send_response(303)
+            self.send_header('Location', '/')
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return
         if self.path != '/todos':
             self.send_error(404)
             return
@@ -192,7 +220,7 @@ class Handler(BaseHTTPRequestHandler):
     @staticmethod
     def safe_todos():
         try:
-            return backend.list_todos()
+            return backend.list_items()
         except backend.BackendUnavailable:
             return []
 

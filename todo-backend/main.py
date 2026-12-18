@@ -27,7 +27,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path in ('/todos', '/todos/'):
             todos = self.server.store.list()
             self.log_event('info', f'returned {len(todos)} todos')
-            self.respond(200, json.dumps({'todos': todos}).encode('utf-8'), 'application/json')
+            items = self.server.store.list_items()
+            self.respond(200, json.dumps({'todos': todos, 'items': items}).encode('utf-8'),
+                         'application/json')
             return
         if self.path == '/healthz':
             self.respond(200, b'ok', 'text/plain; charset=utf-8')
@@ -75,6 +77,19 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.log_event('info', f'created todo: {created}')
         self.respond(201, json.dumps({'todo': created}).encode('utf-8'), 'application/json')
+
+    def do_PUT(self):
+        parts = self.path.strip('/').split('/')
+        if len(parts) != 2 or parts[0] != 'todos' or not parts[1].isdigit():
+            self.send_error(404)
+            return
+        todo_id = int(parts[1])
+        if not self.server.store.mark_done(todo_id):
+            self.send_error(404, 'Todo not found')
+            return
+        self.log_event('info', f'marked todo {todo_id} done')
+        self.respond(200, json.dumps({'id': todo_id, 'done': True}).encode('utf-8'),
+                     'application/json')
 
     def respond(self, status, body, content_type):
         self.send_response(status)

@@ -49,8 +49,8 @@ $images = @(
     @{ Tag = 'log-output-writer:1.10'; Context = 'log-output/writer' },
     @{ Tag = 'log-output-reader:2.5';  Context = 'log-output/reader' },
     @{ Tag = 'ping-pong:2.7';          Context = 'ping-pong'         },
-    @{ Tag = 'todo-app:4.2';           Context = 'todo-app'          },
-    @{ Tag = 'todo-backend:4.2';       Context = 'todo-backend'      },
+    @{ Tag = 'todo-app:4.5';           Context = 'todo-app'          },
+    @{ Tag = 'todo-backend:4.5';       Context = 'todo-backend'      },
     @{ Tag = 'todo-cron:2.9';          Context = 'todo-cron'         }
 )
 foreach ($image in $images) {

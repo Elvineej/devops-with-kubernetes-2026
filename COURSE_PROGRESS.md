@@ -77,6 +77,13 @@ Extract official course material using UTF-8 encoding, identify exercise require
 - Exercise 4.2 added backend database readiness, frontend dependency readiness, a break button, and a liveness probe. Unit tests passed. In k3d, pressing the button caused two failed liveness probes, one container restart, and recovery to ready.
 - These local checks do not constitute official course submission or acceptance.
 
+## Update 2026-12-18 — exercise 4.5
+
+- Added stable todo IDs and a Done state in the todo backend, with a database migration for existing rows.
+- `PUT /todos/<id>` marks a todo Done; the front end renders its state and provides a Done button.
+- Unit tests passed. In k3d, the PostgreSQL-backed API changed a new todo from `done: false` to `done: true`; the page rendered the completed item, and the Done button updated a second todo.
+- Official submission and acceptance remain pending.
+
 ## Update 2026-12-18 — exercises 2.1 to 2.10 implemented
 - Implemented exercises 2.1 through 2.10; 72 automated tests pass locally across six applications.
 - New services: `todo-backend` (todos in Postgres, request logging, 140 character limit) and `todo-cron` (hourly Wikipedia reminder CronJob).

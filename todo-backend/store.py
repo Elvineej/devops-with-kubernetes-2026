@@ -40,6 +40,7 @@ class MemoryTodoStore:
 
     def __init__(self):
         self._todos = []
+        self._done = set()
         self._lock = Lock()
 
     def add(self, content):
@@ -51,6 +52,18 @@ class MemoryTodoStore:
     def list(self):
         with self._lock:
             return list(self._todos)
+
+    def list_items(self):
+        with self._lock:
+            return [{'id': index, 'content': content, 'done': index in self._done}
+                    for index, content in enumerate(self._todos, start=1)]
+
+    def mark_done(self, todo_id):
+        with self._lock:
+            if todo_id < 1 or todo_id > len(self._todos):
+                return False
+            self._done.add(todo_id)
+            return True
 
 
 class PostgresTodoStore:
@@ -79,6 +92,8 @@ class PostgresTodoStore:
                         'id serial PRIMARY KEY, '
                         f'content varchar({MAX_LENGTH}) NOT NULL, '
                         'created_at timestamptz NOT NULL DEFAULT now())')
+                    cursor.execute('ALTER TABLE todos ADD COLUMN IF NOT EXISTS '
+                                   'done boolean NOT NULL DEFAULT false')
                 print('Connected to the database', flush=True)
                 return
             except Exception as error:  # noqa: BLE001 - retried until the database is up
@@ -101,3 +116,17 @@ class PostgresTodoStore:
                 cursor.execute('SELECT content FROM todos ORDER BY id')
                 rows = cursor.fetchall()
         return [row[0] for row in rows]
+
+    def list_items(self):
+        with self._lock:
+            with self.connection().cursor() as cursor:
+                cursor.execute('SELECT id, content, done FROM todos ORDER BY id')
+                rows = cursor.fetchall()
+        return [{'id': row[0], 'content': row[1], 'done': row[2]} for row in rows]
+
+    def mark_done(self, todo_id):
+        with self._lock:
+            with self.connection().cursor() as cursor:
+                cursor.execute('UPDATE todos SET done = true WHERE id = %s RETURNING id',
+                               (todo_id,))
+                return cursor.fetchone() is not None

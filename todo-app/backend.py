@@ -47,3 +47,27 @@ def create_todo(content, url=None, sender=None):
         if code is not None and 400 <= code < 500:
             raise TodoRejected(str(error)) from error
         raise BackendUnavailable(str(error)) from error
+
+
+def list_items(url=None):
+    url = BACKEND_URL if url is None else url
+    try:
+        with urlopen(url, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+            document = json.loads(response.read().decode('utf-8'))
+    except Exception as error:
+        raise BackendUnavailable(str(error)) from error
+    if 'items' in document:
+        return document['items']
+    return document.get('todos', [])
+
+
+def mark_done(todo_id, url=None):
+    url = BACKEND_URL if url is None else url
+    request = Request(f"{url.rstrip('/')}/{todo_id}", data=b'', method='PUT')
+    try:
+        with urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+            return response.status
+    except Exception as error:
+        if getattr(error, 'code', None) == 404:
+            raise TodoRejected(str(error)) from error
+        raise BackendUnavailable(str(error)) from error

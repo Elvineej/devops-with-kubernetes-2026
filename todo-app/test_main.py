@@ -33,6 +33,12 @@ class PageTest(unittest.TestCase):
         self.assertIn('<li>buy milk</li>', markup)
         self.assertIn('<li>walk the dog</li>', markup)
 
+    def test_shows_done_controls_and_state(self):
+        markup = main.page([{'id': 1, 'content': 'buy milk', 'done': False},
+                            {'id': 2, 'content': 'walk dog', 'done': True}])
+        self.assertIn('action="/todos/1/done"', markup)
+        self.assertIn('<s>walk dog</s> (Done)', markup)
+
     def test_escapes_todo_content(self):
         self.assertIn('&lt;script&gt;', main.page(['<script>']))
 

@@ -23,7 +23,7 @@ spec:
             claimName: todo-image-claim
       containers:
         - name: todo-app
-          image: todo-app:4.2
+          image: todo-app:4.5
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:
