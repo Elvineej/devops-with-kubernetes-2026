@@ -1,0 +1,55 @@
+# DevOps with Kubernetes 2026 — Course Progress
+
+## Verified environment
+- Docker Engine: operational.
+- k3d: 5.9.0.
+- Kubernetes: three Ready nodes.
+- Kubernetes API readiness: passed.
+- Nginx deployment rollout: passed.
+- HTTP smoke test: HTTP 200.
+- Helm: installed.
+- GitHub CLI: installed at C:\Program Files\GitHub CLI\gh.exe.
+
+## Official course requirements
+- Edition: DevOps with Kubernetes 2026.
+- Deadline: 31 January 2027.
+- Credits: 5 ECTS.
+- Total assessed exercises: 55.
+- Target: all 55 exercises.
+- Highest grade threshold: 50 exercises.
+- Chapter 1 preliminary exercise requires separate tracking.
+- Chapter 4 requires cloud infrastructure; do not activate billable resources without explicit authorization.
+- Course-specific LLM guidance retrieved from official Chapter 1. Configuration assistance, explanations and debugging are permitted; the student remains responsible for understanding and correctness.
+
+## Coursework
+- Implemented and locally tested assessed exercises: 9/55 (Exercises 1.1–1.9). NodePort networking verified internally and through Windows host HTTP access. Exercise 1.5 passed HTTP and Microsoft Edge browser verification through Kubernetes port forwarding. Exercise 1.4 passed server-side manifest validation, rollout verification, startup log verification and automated Python testing. Git commit and official submission tracked separately.
+- Exercise 1.1: successful Docker build, automated test, Kubernetes rollout and timestamped log verification.
+- Exercise 1.1 committed locally as 4383182.
+- Exercise 1.2: Python compilation, automated HTTP test, Docker build, k3d image import and Kubernetes rollout passed. Startup logs confirmed Server started in port 3000. Pod Running, 1/1 ready, zero restarts.
+- Exercise 1.2 committed locally as e61f620.
+- Exercise 1.3: manifest validation, application, restart, rollout and replacement pod logs passed. Pod 1/1 Running with zero restarts; five consecutive timestamped entries confirmed.
+- Independent student understanding and official submission remain pending.
+- Submitted exercises: none verified.
+- Officially accepted exercises: none verified.
+- Complete exercise inventory: pending.
+- Course-specific AI guidance located: LLMs may assist with configurations, debugging and conceptual explanations. Students remain responsible for understanding and correctness. Full guidance must be retained in COURSE_REQUIREMENTS.md.
+
+## Blockers
+- Arena backend unavailable.
+- Tavily quota exhausted.
+- Native Ubuntu Docker integration unavailable; Windows Docker operational.
+- GitHub authentication pending.
+- Approximately 1.2 GB available physical memory at last measurement.
+
+## Next action
+Extract official course material using UTF-8 encoding, identify exercise requirements and AI restrictions, construct the complete exercise checklist and proceed with permitted learning activities. Do not recreate the working Kubernetes cluster.
+## Update 2026-12-18 — exercises 1.10 to 1.13 implemented
+- Implemented and unit-tested exercises 1.10, 1.11, 1.12 and 1.13; 28 automated tests pass.
+- Log output now runs as writer and reader containers sharing an emptyDir volume.
+- Ping-pong and log output share a local PersistentVolume for the request count.
+- Todo application caches a Lorem Picsum image on its own PersistentVolume and serves the todo input, send button and list.
+- README.md added to satisfy the course repository requirement.
+- Docker and kubectl were not reachable from this session, so no image build, image import, deployment or HTTP verification was performed for these four exercises.
+- `scripts/verify.ps1` performs the full build, import, apply and HTTP verification in one run on the Windows host.
+- Implemented and locally unit-tested assessed exercises: 13/55. Runtime-verified in the cluster: 9/55 (1.1-1.9).
+- GitHub authentication, releases and official submissions remain pending.

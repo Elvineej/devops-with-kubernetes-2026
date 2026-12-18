@@ -1,0 +1,957 @@
+course-chapter-1.clean.txt
+0.1. Before the begin
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Before the start, let us ensure that you have read the info on this page well enough.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-2-introduction-to-networking.clean.txt
+1.5. The project, step 3
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Make the project respond something to a GET request sent to the / url of the project. A simple HTML page is good, or you can deploy something more complex, like a single-page application.
+See
+here
+(opens in a new tab)
+how you can define environment variables for containers.
+Use
+kubectl port-forward
+to confirm that the project is accessible and works in the cluster by using a browser to access the project.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-2-introduction-to-networking.clean.txt
+1.6. The project, step 4
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Use a NodePort Service to enable access to the project.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-2-introduction-to-networking.clean.txt
+1.7. External access with Ingress
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+"Log output" application currently outputs a timestamp and a random string (that it creates on startup) to the logs.
+Add an endpoint to request the current status (timestamp and the random string) and an Ingress so that you can access it with a browser.
+You can just store the random string to the memory.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-2-introduction-to-networking.clean.txt
+1.8. The project, step 5
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Switch to using Ingress instead of NodePort to access the project. You can delete the Ingress of the "Log output" application so they don't interfere with this exercise. We'll look more into paths and routing in the next exercise, and at that point, you can configure the project to run with the "Log output" application side by side.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-2-introduction-to-networking.clean.txt
+1.9. More services
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Develop a second application that simply responds with "pong 0" to a GET request and increases a counter (the 0) so that you can see how many requests have been sent. The counter should be in memory so it may reset at some point. Create a new deployment for it and have it share ingress with "Log output" application. Route requests directed '/pingpong' to it.
+In future exercises, this second application will be referred to as "ping-pong application". It will be used with "Log output" application.
+The ping-pong application will need to listen to requests on '/pingpong', so you may have to make changes to its code. This can be avoided by configuring the Ingress to rewrite the path, but we will leave that as an optional exercise. You can check out
+https://kubernetes.io/docs/concepts/services-networking/ingress/#the-ingress-resource
+(opens in a new tab)
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-2-introduction-to-storage.clean.txt
+1.10. Even more services
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Split the "Log output" application into two different containers within a single pod:
+One generates a random string on startup and writes a line with the random string and timestamp every 5 seconds into a file.
+The other reads that file and provides the content in the HTTP GET endpoint for the user to see
+You may find
+this
+(opens in a new tab)
+helpful now since there are more than one container running inside a pod.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-2-introduction-to-storage.clean.txt
+1.11. Persisting data
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Let's share data between "Ping-pong" and "Log output" applications using persistent volumes. Create both a
+PersistentVolume
+and
+PersistentVolumeClaim
+and alter the
+Deployment
+to utilize it. As PersistentVolumes are often maintained by cluster administrators rather than developers and those are not application specific you should keep the definition for those separated, perhaps in own folder.
+Save the number of requests to the "Ping-pong" application into a file in the volume and output it with the timestamp and the random string when sending a request to our "Log output" application. In the end, the two pods should share a persistent volume between the two applications. So the browser should display the following when accessing the "Log output" application:
+Copy to clipboard
+2020
+-
+03
+-
+30
+T12:
+15
+:
+17
+.
+705
+Z:
+8523
+ecb1-c716-
+4
+cb6-a044-b9e83bb98e43.
+Ping
+/ Pongs:
+3
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-2-introduction-to-storage.clean.txt
+1.12. The project, step 6
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Since the project looks a bit boring right now, let's add a picture!
+The goal is to add an hourly image to the project.
+Get a random picture from Lorem Picsum like
+https://picsum.photos/1200
+and display it in the project. Find a way to store the image so it stays the same for 10 minutes.
+After 10 minutes have passed, you might give the old pic still one more time, and for the next request, there should be a new picture
+Make sure to cache the image into a persistent volume so that the API isn't needed for new images every time we access the application or the container crashes.
+The best way to test what happens when your container shuts down is likely by shutting down the container, so you can add logic for that as well, for testing purposes.
+After this exercise, your app can look for example like the following:
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-2-introduction-to-storage.clean.txt
+1.13. The project, step 7
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+It is time to start adding some real functionality to our project! As promised earlier, the project shall have a todo app functionality. So in this exercise
+add an input field. The input should not take todos that are over 140 characters long.
+add a send button. It does not have to send the todo yet.
+add a list of the existing todos with some hardcoded todos.
+Your solution might look like something like this:
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-3-configuring-applications.clean.txt
+2.5. Documentation and ConfigMaps
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Use the official Kubernetes documentation for this exercise. The following
+https://kubernetes.io/docs/concepts/configuration/configmap/
+(opens in a new tab)
+and
+https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-configmap/
+(opens in a new tab)
+should contain everything you need.
+Create a ConfigMap for the "Log output" application. The ConfigMap should define one file
+information.txt
+and one env variable
+MESSAGE
+.
+The app should map the file as a volume, set the environment variable and print the content of those in addition to the usual output:
+Copy to clipboard
+file
+content: this text is from file
+env
+variable: MESSAGE=hello world
+2026
+-
+05
+-
+18
+T12:
+15
+:
+17
+.
+705
+Z:
+8523
+ecb1-c716-
+4
+cb6-a044-b9e83bb98e43.
+Ping
+/ Pongs:
+3
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-3-configuring-applications.clean.txt
+2.6. The project, step 10
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Make sure that your project has no hard coded ports, URLs, or other configurations in the source code. Pass all the configurations to pods as env variables that are defined either in a config map or in deployments.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-3-monitoring.clean.txt
+2.10. The project, step 13
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+The project could really use logging.
+Add request logging so that you can monitor every
+todo
+that is sent to the backend.
+Set the limit of 140 characters for todos in the backend as well. Use Postman or curl to test that too long todos are blocked by the backend, and you can see the non-allowed messages in your Grafana.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-3-networking-between-pods.clean.txt
+2.1. Connecting pods
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Connect the
+Log output
+application and the
+Ping pong
+application with HTTP. So, instead of sharing data via files, use an HTTP GET endpoint in the Ping pong app to respond with the number of pongs for the Log output app. Remove the volume between the two applications for the time being.
+Connection between the pods look like the following:
+The response of the  HTTP GET to Log output will stay the same:
+Copy to clipboard
+2026
+-
+05
+-
+18
+T12:
+15
+:
+17
+.
+705
+Z:
+8523
+ecb1-c716-
+4
+cb6-a044-b9e83bb98e43.
+Ping
+/ Pongs:
+3
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-3-networking-between-pods.clean.txt
+2.2. The project, step 8
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Let us get back to our Project. In the
+last exercise
+of the previous Chapter, we added a random pic and a form for creating todos to the app. The next step is to create a new service that takes care of saving the todo items.
+This new service, let us call it
+todo-backend
+, should have a GET /todos endpoint for fetching the list of todos and a POST /todos endpoint for creating a new todo. The todos can be saved in memory, we'll add a database later.
+If your todo-app is a
+Single page application
+, your setup after this exercise might look like this:
+The role of the service that we made in previous exercises (Todo-app in the figure) is to serve the HTML and possibly JavaScript to the browser. Also, the logic for serving random pictures and caching those remains in that service. The new service then takes care of the todo items.
+If your todo-app is a traditional web app that relies on server-side
+rendering
+, the setup can be a bit different:
+So the role of todo-app is pretty much the same, it serves the html with rended todo items that it gets from the new todo-backend service.
+After this exercise, you should be able to create new todos using the form, and the created todos should be rendered in the browser.
+NOTE
+f you deleted the cluster and its PVC since completing the previous chapter, you may find that the PVC remains stuck in a
+Pending
+state, preventing the pod from starting.
+This happens because once a local persistent volume is released, it cannot be rebound automatically. To resolve this, you must
+delete and recreate the persistent volume
+so that the PVC can bind to it successfully.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-3-organizing-a-cluster.clean.txt
+2.3. Keep them separated
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Create a namespace called
+exercises
+for the applications in the exercises. Move the "Log output" and "Ping-pong" to that namespace and use that in the future for all of the exercises, except the project that shall have a separate namespace. You can follow the course material using the default namespace.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-3-organizing-a-cluster.clean.txt
+2.4. The project, step 9
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Create a namespace called project for the project and move everything related to the project to that namespace. Use the new namespace in the future for all the project related exercises.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-3-statefulsets-and-jobs.clean.txt
+2.7. Stateful applications
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Run a
+Postgres database
+as a stateful set (with one replica) and save the Ping-pong application counter into the database.
+Hint:
+it might be a good idea to ensure that the database is operational and available for connections before you try connecting it from the Ping-pong app. For that purpose, you might just start a stand-alone pod that runs a Postgres image:
+Copy to clipboard
+kubectl run -it
+--rm
+--restart=Never
+--image
+postgres psql-for-debugging sh
+  $ psql postgres:
+//yourpostgresurlhere
+psql
+(16.2 (Debian 16.2-1.pgdg120+2)
+)
+  Type
+"help"
+for
+help
+.
+  postgres=
+# \d
+Did not find any relations.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-3-statefulsets-and-jobs.clean.txt
+2.8. The project, step 11
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Create a database and save the todos there. Again, the database should be defined as a stateful set with one replica.
+Use Secrets and/or ConfigMaps to have the backend access the database.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-3-statefulsets-and-jobs.clean.txt
+2.9 The project, step 12
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Create a CronJob that generates a new todo every hour to remind you to do '
+Read <URL>
+', here
+<URL>
+is a Wikipedia article that was decided by the job randomly. It does not have to be a hyperlink, the user can copy-paste the URL from the todo.
+https://en.wikipedia.org/wiki/Special:Random
+(opens in a new tab)
+responds with a redirect to a random Wikipedia page so you can ask it to provide a random article for you to read. TIP: Check location header
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-4-deployment-pipeline.clean.txt
+3.5. The project, step 14
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Configure the project to use Kustomize, and deploy it to Google Kubernetes Engine.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-4-deployment-pipeline.clean.txt
+3.6. The project, step 15
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Setup automatic deployment for the project as well.
+If your pod uses a Persistent Volume Claim access mode
+ReadWriteOnce
+(opens in a new tab)
+, you may need to consider the deployment
+strategy
+(opens in a new tab)
+, since the default (RollingUpdate) may cause problems. Read more from the
+documentation
+(opens in a new tab)
+. The other option is to use an
+access mode
+(opens in a new tab)
+that allows many pods to mount the volume.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-4-deployment-pipeline.clean.txt
+3.7. The project, step 16
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Improve the deployment so that each branch creates a separate environment. The main branch should still be deployed in the namespace
+project
+.
+Your solution may assume that branches are named so that they are valid namespace names.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-4-deployment-pipeline.clean.txt
+3.8. The project, step 17
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Finally, create a new workflow so that deleting a branch deletes the environment.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-4-gke-features.clean.txt
+3.9. DBaaS vs DIY
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Do a pros/cons comparison of the solutions in terms of meaningful differences. This includes at least the required work and costs to initialize, as well as the maintenance. Backup methods and their ease of usage should be considered as well.
+Write your answer in the README of the project.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-4-gke-features.clean.txt
+3.10. The project, step 18
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+In
+part 3
+we did a Job that made a backup of our Database using the command
+pg_dump
+. Unfortunately, the backup was not saved anywhere. Create now a CronJob that makes a backup of your todo database (once per 24 hours) and saves it to
+Google Object Storage
+(opens in a new tab)
+.
+In this exercise, you can create the secret for the cloud access from the command line, thus, there is no need to create it in the GitHub action.
+When the cron job is working, you can e.g. download the backups using the Google Cloud Console:
+The hardest part of this exercise is perhaps giving your cron job permission to upload the backup to the storage. There are two possible approaches. One is to use
+Authenticate to Google Cloud APIs from GKE workloads
+. That is the recommended and safest approach, but it can be tricky to configure correctly. A simpler way is to create another service account with the needed privileges and create a
+key
+for the account:
+Copy to clipboard
+gcloud iam service-accounts create
+"my-storage-sa"
+--display-name=
+"Pod Storage SA"
+gcloud projects
+add-iam-policy-binding
+my-dwk-gke \
+  --role=
+"roles/storage.objectCreator"
+\
+  --member=
+"serviceAccount:my-storage-sa@my-dwk-gke.iam.gserviceaccount.com"
+gcloud projects
+add-iam-policy-binding
+my-dwk-gke \
+  --role=
+"roles/storage.objectViewer"
+\
+  --member=
+"serviceAccount:my-storage-sa@my-dwk-gke.iam.gserviceaccount.com"
+gcloud iam service-accounts keys create key.json \
+  --iam-account=my-storage-sa@my-project.iam.gserviceaccount.com
+You can then generate a
+secret
+from this key file either manually or with the command
+Copy to clipboard
+kubectl
+create
+secret generic storage-sa-
+key
+--
+from
+-
+file
+=
+key
+.json=
+key
+.json
+Now the key is easy to mount to a pod or cronjob as a file.
+Remember not to store the secret or in GitHub!
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-4-gke-features.clean.txt
+3.11. The project, step 19
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Set sensible resource
+requests and limits
+for the project. The exact values are not important. Just test what works. You may find the command
+kubectl top pods
+useful.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-4-gke-features.clean.txt
+3.12. The project, step 20
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+GKE includes monitoring systems already so we can just enable the monitoring.
+Read the documentation for Kubernetes Engine Monitoring
+here
+(opens in a new tab)
+. Find out how to find the application logs for the project in GKE.
+Add to your repository a picture of the logs when a new todo is created.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-4-introduction-to-google-kubernetes-engine.clean.txt
+3.1. Pingpong GKE
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Deploy Ping-pong application into GKE.
+In this exercise use a LoadBalancer service to expose the service.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-4-introduction-to-google-kubernetes-engine.clean.txt
+3.2. Back to Ingress
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Deploy the "Log output" and "Ping-pong" applications into GKE and expose it with Ingress.
+"Ping-pong" will have to respond from /pingpong path. This may require you to rewrite parts of the code.
+Note that Ingress expects a service to give a successful response in the path / even if the service is mapped to some other path!
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-4-introduction-to-google-kubernetes-engine.clean.txt
+3.3. To the Gateway
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Replace the Ingress with Gateway API in the "Log output" and "Ping-pong" applications. See
+here
+for more about HTTP routing.
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-chapter-4-introduction-to-google-kubernetes-engine.clean.txt
+3.4. Rewritten routing
+Tries left
+1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+After the previous exercise, your ping-pong app now most likely needs to respond to the URL /pingpong to work in the cluster setup.
+It would be nice if we were not forced to reflect the cluster-level URL structures in the applications, and instead, the app itself could provide the behavior in the root path /. Thanks to the flexibility of the Gateway API, this can be easily done by
+route rewriting
+.
+Make this change to your ping-pong app and to the HTTP route!
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-first-deploy.clean.txt
+1.1. Getting started
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Exercises can be done with any language and framework you want.
+Create an application that generates a random string on startup, stores this string into memory, and outputs it every 5 seconds with a timestamp. e.g.
+Copy to clipboard
+2020
+-
+03
+-
+30
+T12:
+15
+:
+17
+.
+705
+Z:
+8523
+ecb1-c716-
+4
+cb6-a044-b9e83bb98e43
+2020
+-
+03
+-
+30
+T12:
+15
+:
+22
+.
+705
+Z:
+8523
+ecb1-c716-
+4
+cb6-a044-b9e83bb98e43
+Deploy it into your Kubernetes cluster and confirm that it's running with
+kubectl logs ...
+You will keep building this application in future exercises. This application will be called
+Log output
+.
+As an answer, give the link to the GitHub release that corresponds to the exercise
+See
+here for more info on their requirements for
+your submission repository.
+For the example submission repository, the link is
+https://github.com/mluukkai/KubernetesSubmissions/tree/1.1
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-first-deploy.clean.txt
+1.2. The project, step 1
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Let's get started!
+Create a web server that outputs "Server started in port NNNN" when it is started and deploy it into your Kubernetes cluster. Please make it so that an environment variable PORT can be used to choose the used port. You may call the server
+todo app
+since it will, amongst other things, provide the functionality of a todo application pretty soon.
+You will not have access to the port when it is running in Kubernetes yet. We will configure the access when we get to networking.
+As an answer, give the link to the GitHub release that corresponds to the exercise
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-first-deploy.clean.txt
+1.3. Declarative approach
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+In your "Log output" application, create a folder for manifests and move your deployment into a declarative file.
+Make sure everything still works by restarting and following logs.
+As an answer, give the link to the GitHub release that corresponds to the exercise
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
+course-first-deploy.clean.txt
+1.4. The project, step2
+Points
+0
+/
+1
+0 of 1 points
+Please log in to answer this exercise.
+Log in
+Create new account
+Deadline: 2027-01-31 21:59:59 UTC+00:00
+Instructions
+Create a deployment.yaml for the course project (that you started in Exercise 1.2.)
+You won't have access to the port yet but that'll come soon.
+As an answer, give the link to the GitHub release that corresponds to the exercise
+Please complete your answer first.
+You cannot submit this exercise right now.
+Submit
