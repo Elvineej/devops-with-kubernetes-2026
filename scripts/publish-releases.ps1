@@ -52,7 +52,7 @@ if ($LASTEXITCODE -ne 0) { Write-Host 'Push failed.' -ForegroundColor Red; exit 
 
 $targets = if ($IncludeUnverified) { $verified + $unverified } else { $verified }
 foreach ($ex in $targets) {
-    $tag = "exercise-$ex"
+    $tag = "$ex"
     $sha = $commit[$ex]
     $isUnverified = $unverified -contains $ex
     $note = if ($isUnverified) {

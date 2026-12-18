@@ -21,35 +21,35 @@ Each application keeps its own `manifests/` directory with the `Deployment`,
 
 | Exercise | Directory | Release |
 | --- | --- | --- |
-| 1.1 Getting started | [`log-output/`](log-output) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.1) |
-| 1.2 The project, step 1 | [`todo-app/`](todo-app) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.2) |
-| 1.3 Declarative approach | [`log-output/manifests/`](log-output/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.3) |
-| 1.4 The project, step 2 | [`todo-app/manifests/`](todo-app/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.4) |
-| 1.5 Project, step 3 | [`todo-app/`](todo-app) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.5) |
-| 1.6 The project, step 4 | [`todo-app/manifests/`](todo-app/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.6) |
-| 1.7 External access | [`log-output/manifests/`](log-output/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.7) |
-| 1.8 The project, step 5 | [`todo-app/manifests/`](todo-app/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.8) |
-| 1.9 Project, step 5 / Ping-pong | [`ping-pong/`](ping-pong) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.9) |
-| 1.10 Even more services | [`log-output/`](log-output) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.10) |
-| 1.11 Persisting data | [`manifests/`](manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.11) |
-| 1.12 The project, step 6 | [`todo-app/`](todo-app) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.12) |
-| 1.13 The project, step 7 | [`todo-app/`](todo-app) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-1.13) |
-| 2.1 Connecting pods | [`log-output/reader/`](log-output/reader) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-2.1) |
-| 2.2 The project, step 8 | [`todo-backend/`](todo-backend) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-2.2) |
-| 2.3 Keep them separated | [`manifests/`](manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-2.3) |
-| 2.4 The project, step 9 | [`manifests/`](manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-2.4) |
-| 2.5 Documentation and ConfigMaps | [`log-output/manifests/`](log-output/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-2.5) |
-| 2.6 The project, step 10 | [`todo-app/manifests/`](todo-app/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-2.6) |
-| 2.7 Stateful applications | [`ping-pong/manifests/`](ping-pong/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-2.7) |
-| 2.8 The project, step 11 | [`todo-backend/manifests/`](todo-backend/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-2.8) |
-| 2.9 The project, step 12 | [`todo-cron/`](todo-cron) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-2.9) |
-| 2.10 The project, step 13 | [`todo-backend/`](todo-backend) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-2.10) |
-| 3.9 DBaaS vs DIY | [`README.md`](README.md) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-3.9) |
-| 4.1 Readiness probe | [`ping-pong/`](ping-pong), [`log-output/`](log-output) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-4.1) |
-| 4.2 The project, step 21 | [`todo-app/`](todo-app), [`todo-backend/`](todo-backend) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-4.2) |
-| 4.5 The project, step 22 | [`todo-app/`](todo-app), [`todo-backend/`](todo-backend) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-4.5) |
-| 4.6 Broadcaster | [`todo-broadcaster/`](todo-broadcaster) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-4.6) |
-| 5.1 DIY CRD & Controller | [`crd-dummysite/`](crd-dummysite) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/exercise-5.1) |
+| 1.1 Getting started | [`log-output/`](log-output) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/1.1) |
+| 1.2 The project, step 1 | [`todo-app/`](todo-app) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/1.2) |
+| 1.3 Declarative approach | [`log-output/manifests/`](log-output/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/1.3) |
+| 1.4 The project, step 2 | [`todo-app/manifests/`](todo-app/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/1.4) |
+| 1.5 Project, step 3 | [`todo-app/`](todo-app) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/1.5) |
+| 1.6 The project, step 4 | [`todo-app/manifests/`](todo-app/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/1.6) |
+| 1.7 External access | [`log-output/manifests/`](log-output/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/1.7) |
+| 1.8 The project, step 5 | [`todo-app/manifests/`](todo-app/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/1.8) |
+| 1.9 Project, step 5 / Ping-pong | [`ping-pong/`](ping-pong) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/1.9) |
+| 1.10 Even more services | [`log-output/`](log-output) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/1.10) |
+| 1.11 Persisting data | [`manifests/`](manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/1.11) |
+| 1.12 The project, step 6 | [`todo-app/`](todo-app) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/1.12) |
+| 1.13 The project, step 7 | [`todo-app/`](todo-app) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/1.13) |
+| 2.1 Connecting pods | [`log-output/reader/`](log-output/reader) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/2.1) |
+| 2.2 The project, step 8 | [`todo-backend/`](todo-backend) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/2.2) |
+| 2.3 Keep them separated | [`manifests/`](manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/2.3) |
+| 2.4 The project, step 9 | [`manifests/`](manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/2.4) |
+| 2.5 Documentation and ConfigMaps | [`log-output/manifests/`](log-output/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/2.5) |
+| 2.6 The project, step 10 | [`todo-app/manifests/`](todo-app/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/2.6) |
+| 2.7 Stateful applications | [`ping-pong/manifests/`](ping-pong/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/2.7) |
+| 2.8 The project, step 11 | [`todo-backend/manifests/`](todo-backend/manifests) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/2.8) |
+| 2.9 The project, step 12 | [`todo-cron/`](todo-cron) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/2.9) |
+| 2.10 The project, step 13 | [`todo-backend/`](todo-backend) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/2.10) |
+| 3.9 DBaaS vs DIY | [`README.md`](README.md) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/3.9) |
+| 4.1 Readiness probe | [`ping-pong/`](ping-pong), [`log-output/`](log-output) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/4.1) |
+| 4.2 The project, step 21 | [`todo-app/`](todo-app), [`todo-backend/`](todo-backend) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/4.2) |
+| 4.5 The project, step 22 | [`todo-app/`](todo-app), [`todo-backend/`](todo-backend) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/4.5) |
+| 4.6 Broadcaster | [`todo-broadcaster/`](todo-broadcaster) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/4.6) |
+| 5.1 DIY CRD & Controller | [`crd-dummysite/`](crd-dummysite) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/releases/tag/5.1) |
 
 Release links are filled in once the GitHub remote is configured and a release
 is published for each exercise.
