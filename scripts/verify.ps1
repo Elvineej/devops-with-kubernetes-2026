@@ -117,7 +117,18 @@ function Get-Response($url, $timeout = 30) {
 
 # ------------------------------------------------------- exercise 1.10/1.11
 Step 'Exercise 1.10 — writer and reader share a file'
-$writerLogs = Invoke-Checked 'kubectl' @('logs', 'deployment/log-output', '-c', 'writer', '--tail=3')
+# A deployment's label selector also matches pods left over from superseded
+# ReplicaSets, so address the pod belonging to the current template.
+function Get-CurrentPod($app) {
+    $hash = (Invoke-Checked 'kubectl' @('get', 'rs', '-l', "app=$app", '--sort-by=.metadata.creationTimestamp',
+        '-o', 'jsonpath={.items[-1:].metadata.labels.pod-template-hash}')).Trim()
+    return (Invoke-Checked 'kubectl' @('get', 'pods', '-l', "app=$app,pod-template-hash=$hash",
+        '-o', 'jsonpath={.items[0].metadata.name}')).Trim()
+}
+
+$logOutputPod = Get-CurrentPod 'log-output'
+Pass "current log-output pod: $logOutputPod"
+$writerLogs = Invoke-Checked 'kubectl' @('logs', $logOutputPod, '-c', 'writer', '--tail=3')
 if ($writerLogs -match '\d{4}-\d{2}-\d{2}T[\d:.]+Z: [0-9a-f-]{36}') {
     Pass 'writer logs timestamped identifier'
 } else {
