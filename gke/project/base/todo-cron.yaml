@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: todo-reminder
+spec:
+  schedule: "0 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      template:
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsUser: 10001
+            runAsGroup: 10001
+          containers:
+            - name: todo-reminder
+              image: TODO_CRON_IMAGE
+              env:
+                - name: RANDOM_ARTICLE_URL
+                  value: https://en.wikipedia.org/wiki/Special:Random
+                - name: TODO_BACKEND_URL
+                  valueFrom: { configMapKeyRef: { name: todo-app-config, key: TODO_BACKEND_URL } }
+              resources:
+                requests: { cpu: "10m", memory: "32Mi" }
+                limits:   { cpu: "100m", memory: "64Mi" }

@@ -1,0 +1,80 @@
+# Exercise 3.2 — expose Log output and Ping-pong with a GKE Ingress.
+# Ping-pong answers at /pingpong; it also answers 200 at / because the GKE
+# ingress load balancer health-checks the backend's root path.
+# A BackendConfig points the health check at /healthz so probe traffic does
+# not increment the pong counter.
+apiVersion: cloud.google.com/v1
+kind: BackendConfig
+metadata:
+  name: ping-pong-health
+  namespace: exercises
+spec:
+  healthCheck:
+    requestPath: /healthz
+    port: 3000
+    type: HTTP
+---
+apiVersion: cloud.google.com/v1
+kind: BackendConfig
+metadata:
+  name: log-output-health
+  namespace: exercises
+spec:
+  healthCheck:
+    requestPath: /healthz
+    port: 3000
+    type: HTTP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ping-pong-svc
+  namespace: exercises
+  annotations:
+    cloud.google.com/backend-config: '{"default": "ping-pong-health"}'
+spec:
+  type: ClusterIP
+  selector:
+    app: ping-pong
+  ports:
+    - { name: http, port: 80, targetPort: 3000 }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: log-output-svc
+  namespace: exercises
+  annotations:
+    cloud.google.com/backend-config: '{"default": "log-output-health"}'
+spec:
+  type: ClusterIP
+  selector:
+    app: log-output
+  ports:
+    - { name: http, port: 80, targetPort: 3000 }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: exercises-ingress
+  namespace: exercises
+  annotations:
+    kubernetes.io/ingress.class: "gce"
+spec:
+  rules:
+    - http:
+        paths:
+          - path: /pingpong
+            pathType: Prefix
+            backend:
+              service:
+                name: ping-pong-svc
+                port:
+                  number: 80
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: log-output-svc
+                port:
+                  number: 80

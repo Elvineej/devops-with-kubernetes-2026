@@ -1,0 +1,18 @@
+# Exercise 3.3 — replace the Ingress with the Gateway API.
+# Uses the GKE-managed gke-l7-global-external-managed GatewayClass.
+# Enable the Gateway API on the cluster first:
+#   gcloud container clusters update CLUSTER --location LOCATION --gateway-api=standard
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: exercises-gateway
+  namespace: exercises
+spec:
+  gatewayClassName: gke-l7-global-external-managed
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same

@@ -124,3 +124,22 @@ Cluster runtime verification for every item below is PENDING until
 - 2.8 The project, step 11 — `todo-postgres` StatefulSet with one replica stores the todos; the backend reads its credentials from a Secret.
 - 2.9 The project, step 12 — `todo-reminder` CronJob runs hourly, follows the `Special:Random` redirect and posts `Read <URL>`.
 - 2.10 The project, step 13 — the backend logs every request, every created todo and every rejection, and enforces the 140 character limit in the database schema as well. `scripts/install-monitoring.ps1` installs Prometheus, Loki and Grafana.
+
+## Exercises 3.1 to 3.12 scaffolding (2026-12-18)
+
+NOT deployed or verified — the GKE chapter needs a billable Google Cloud
+project, so these are version-controlled artifacts to finish once a cluster
+exists. See GKE_DEPLOYMENT.md.
+
+- 3.1 Pingpong GKE — LoadBalancer service (gke/exercises/loadbalancer).
+- 3.2 Back to Ingress — GKE Ingress + BackendConfig health checks; ping-pong now answers at / as well as /pingpong (gke/exercises/ingress).
+- 3.3 To the Gateway — Gateway + HTTPRoute (gke/exercises/gateway).
+- 3.4 Rewritten routing — URLRewrite filter maps external /pingpong to internal /.
+- 3.5 Kustomize + deploy — gke/project base and overlays/project.
+- 3.6 Automatic deployment — .github/workflows/deploy.yaml; todo-app uses Recreate because its PVC is ReadWriteOnce.
+- 3.7 Branch environments — deploy workflow uses overlays/branch, one namespace per branch, main stays in project.
+- 3.8 Delete branch deletes environment — .github/workflows/cleanup.yaml on branch deletion.
+- 3.9 DBaaS vs DIY — written comparison in README.md. COMPLETE (no cluster needed).
+- 3.10 Database backup to Cloud Storage — pg_dump CronJob uploading to a GCS bucket (overlays/project/backup-cronjob.yaml).
+- 3.11 Resource requests and limits — set on every container under gke/.
+- 3.12 GKE monitoring — docs/3.12-gke-logs.md; screenshot to be captured after deploy.

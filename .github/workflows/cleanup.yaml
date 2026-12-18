@@ -1,0 +1,34 @@
+# Exercise 3.8 — deleting a branch deletes its environment (namespace).
+# The main branch / project namespace is never touched.
+name: Delete branch environment
+
+on:
+  delete:
+    branches:
+      - '**'
+
+jobs:
+  delete-namespace:
+    if: github.event.ref_type == 'branch' && github.event.ref != 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GKE_SA_KEY }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - uses: google-github-actions/get-gke-credentials@v2
+        with:
+          cluster_name: ${{ secrets.GKE_CLUSTER }}
+          location: ${{ secrets.GKE_LOCATION }}
+
+      - name: Delete the namespace for the deleted branch
+        run: |
+          BRANCH="${{ github.event.ref }}"
+          SAFE=$(echo "$BRANCH" | tr '[:upper:]/_' '[:lower:]--' | tr -cd 'a-z0-9-' | cut -c1-63)
+          if [ "$SAFE" = "project" ] || [ -z "$SAFE" ]; then
+            echo "Refusing to delete namespace '$SAFE'"; exit 0
+          fi
+          kubectl delete namespace "$SAFE" --ignore-not-found

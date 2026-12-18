@@ -1,0 +1,18 @@
+# Exercise 3.1 — expose Ping-pong in GKE with a LoadBalancer service.
+# GKE provisions an external L4 load balancer and assigns a public IP.
+#   kubectl apply -f gke/exercises/loadbalancer/ping-pong-loadbalancer.yaml
+#   kubectl get svc ping-pong-lb -n exercises -w   # wait for EXTERNAL-IP
+#   curl http://EXTERNAL-IP/pingpong
+apiVersion: v1
+kind: Service
+metadata:
+  name: ping-pong-lb
+  namespace: exercises
+spec:
+  type: LoadBalancer
+  selector:
+    app: ping-pong
+  ports:
+    - name: http
+      port: 80
+      targetPort: 3000

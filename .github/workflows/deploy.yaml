@@ -1,0 +1,82 @@
+# Exercises 3.6 and 3.7 — build the project images, push them to Artifact
+# Registry and deploy to GKE. The main branch deploys into the project
+# namespace; every other branch deploys into a namespace named after it.
+#
+# Required repository secrets:
+#   GKE_PROJECT       Google Cloud project id
+#   GKE_SA_KEY        JSON key of a deployer service account (or use WIF)
+#   GKE_CLUSTER       cluster name
+#   GKE_LOCATION      cluster region or zone
+# Adjust GAR_LOCATION / REPOSITORY below to match your Artifact Registry.
+name: Deploy to GKE
+
+on:
+  push:
+    branches:
+      - '**'
+
+env:
+  GAR_LOCATION: europe-north1
+  REPOSITORY: dwk
+  PROJECT_DIR: gke/project
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GKE_SA_KEY }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker ${{ env.GAR_LOCATION }}-docker.pkg.dev --quiet
+
+      - uses: google-github-actions/get-gke-credentials@v2
+        with:
+          cluster_name: ${{ secrets.GKE_CLUSTER }}
+          location: ${{ secrets.GKE_LOCATION }}
+
+      - name: Resolve the environment
+        id: env
+        run: |
+          BRANCH="${GITHUB_REF_NAME}"
+          if [ "$BRANCH" = "main" ]; then
+            echo "namespace=project" >> "$GITHUB_OUTPUT"
+            echo "overlay=overlays/project" >> "$GITHUB_OUTPUT"
+          else
+            SAFE=$(echo "$BRANCH" | tr '[:upper:]/_' '[:lower:]--' | tr -cd 'a-z0-9-' | cut -c1-63)
+            echo "namespace=$SAFE" >> "$GITHUB_OUTPUT"
+            echo "overlay=overlays/branch" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build and push images
+        env:
+          BASE: ${{ env.GAR_LOCATION }}-docker.pkg.dev/${{ secrets.GKE_PROJECT }}/${{ env.REPOSITORY }}
+        run: |
+          for app in todo-app todo-backend todo-cron; do
+            docker build -t "$BASE/$app:$GITHUB_SHA" "$app"
+            docker push "$BASE/$app:$GITHUB_SHA"
+          done
+
+      - name: Deploy
+        env:
+          BASE: ${{ env.GAR_LOCATION }}-docker.pkg.dev/${{ secrets.GKE_PROJECT }}/${{ env.REPOSITORY }}
+          NAMESPACE: ${{ steps.env.outputs.namespace }}
+          OVERLAY: ${{ steps.env.outputs.overlay }}
+        run: |
+          cd "$PROJECT_DIR/$OVERLAY"
+          kustomize edit set namespace "$NAMESPACE"
+          kustomize edit set image \
+            TODO_APP_IMAGE="$BASE/todo-app:$GITHUB_SHA" \
+            TODO_BACKEND_IMAGE="$BASE/todo-backend:$GITHUB_SHA" \
+            TODO_CRON_IMAGE="$BASE/todo-cron:$GITHUB_SHA"
+          kustomize build . | kubectl apply -f -
+          kubectl rollout status deployment/todo-app -n "$NAMESPACE" --timeout=300s
+          kubectl rollout status deployment/todo-backend -n "$NAMESPACE" --timeout=300s

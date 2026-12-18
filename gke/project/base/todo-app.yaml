@@ -1,0 +1,78 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: todo-app-config
+data:
+  PORT: "3000"
+  IMAGE_URL: https://picsum.photos/1200
+  IMAGE_FILE: /cache/image.jpg
+  IMAGE_MAX_AGE_SECONDS: "600"
+  TODO_MAX_LENGTH: "140"
+  TODO_BACKEND_URL: http://todo-backend-svc/todos
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: todo-image-claim
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todo-app
+spec:
+  replicas: 1
+  # Exercise 3.6: the image cache PVC is ReadWriteOnce, so a RollingUpdate
+  # would deadlock (the new pod cannot mount the volume while the old pod
+  # still holds it). Recreate terminates the old pod first.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: todo-app
+  template:
+    metadata:
+      labels:
+        app: todo-app
+    spec:
+      securityContext:
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      volumes:
+        - name: image-cache
+          persistentVolumeClaim:
+            claimName: todo-image-claim
+      containers:
+        - name: todo-app
+          image: TODO_APP_IMAGE
+          envFrom:
+            - configMapRef:
+                name: todo-app-config
+          ports:
+            - containerPort: 3000
+          resources:
+            requests: { cpu: "10m", memory: "32Mi" }
+            limits:   { cpu: "100m", memory: "64Mi" }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 3000 }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          volumeMounts:
+            - name: image-cache
+              mountPath: /cache
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: todo-app-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: todo-app
+  ports:
+    - { name: http, port: 80, targetPort: 3000 }

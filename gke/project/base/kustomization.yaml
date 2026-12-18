@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - todo-app.yaml
+  - todo-backend.yaml
+  - todo-cron.yaml
+  - ingress.yaml
+images:
+  - name: TODO_APP_IMAGE
+    newName: europe-north1-docker.pkg.dev/PROJECT_ID/dwk/todo-app
+    newTag: latest
+  - name: TODO_BACKEND_IMAGE
+    newName: europe-north1-docker.pkg.dev/PROJECT_ID/dwk/todo-backend
+    newTag: latest
+  - name: TODO_CRON_IMAGE
+    newName: europe-north1-docker.pkg.dev/PROJECT_ID/dwk/todo-cron
+    newTag: latest

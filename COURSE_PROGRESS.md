@@ -93,3 +93,12 @@ Extract official course material using UTF-8 encoding, identify exercise require
 - Exercises 3.1 to 3.12 require Google Kubernetes Engine and were not started: billable infrastructure needs explicit authorization.
 - Chapter 5 and 6 material has not been retrieved, so the remaining 20 exercises are not yet identified.
 - GitHub authentication, releases and official submissions remain pending.
+
+## Update 2026-12-18 — chapter 3 (GKE) scaffolding written
+- Wrote all chapter 3 artifacts: Kustomize base and overlays, LoadBalancer/Ingress/Gateway manifests with URL rewrite, backup CronJob, resource limits, and GitHub Actions deploy and cleanup workflows.
+- Exercise 3.9 (DBaaS vs DIY) is written in full in the README and needs no cluster.
+- Ping-pong now also answers at / (needed for the GKE Ingress and the Gateway rewrite); 72 local tests still pass (ping-pong now 11).
+- Nothing in chapter 3 is deployed or verified: GKE needs a billable Google Cloud project, which requires the student's explicit authorization and account.
+- Chapters 5 and 6 material could not be retrieved this session (web fetch usage limit); the final ~20 assessed exercises remain unidentified.
+- Assessed exercises: 13 runtime-verified locally need re-verification after the chapter 2 refactor; 23 implemented and locally tested (1.1-1.13, 2.1-2.10); 1 written (3.9); 11 scaffolded only (3.1-3.8, 3.10-3.12).
+- GitHub authentication, releases and official submissions remain pending — still the main blocker before the 31 January deadline.

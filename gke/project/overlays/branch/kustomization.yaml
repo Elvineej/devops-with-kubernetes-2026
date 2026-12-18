@@ -1,0 +1,13 @@
+# Exercise 3.7 — every non-main branch gets its own namespace, named after
+# the branch. The CI workflow runs, for a branch called $BRANCH:
+#   kustomize edit set namespace $BRANCH
+#   kustomize edit set image ...=$IMAGE:$SHA
+# The namespace resource below is created so the apply makes the namespace
+# too. The backup CronJob is deliberately not part of this overlay — only
+# the main (project) environment is backed up.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: PLACEHOLDER_BRANCH
+resources:
+  - ../../base
+  - namespace.yaml
