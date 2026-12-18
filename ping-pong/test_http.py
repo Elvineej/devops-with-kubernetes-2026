@@ -31,6 +31,10 @@ class PingPongTest(unittest.TestCase):
         self.assertEqual(self.get('/pingpong'), 'pong 1')
         self.assertEqual(self.get('/pingpong'), 'pong 2')
 
+    def test_root_path_also_answers(self):
+        self.assertEqual(self.get('/'), 'pong 0')
+        self.assertEqual(self.get('/pingpong'), 'pong 1')
+
     def test_pings_endpoint_reports_the_total(self):
         self.assertEqual(self.get('/pings'), '0')
         self.get('/pingpong')
@@ -40,6 +44,13 @@ class PingPongTest(unittest.TestCase):
     def test_pings_endpoint_does_not_count_as_a_request(self):
         self.get('/pings')
         self.assertEqual(self.get('/pingpong'), 'pong 0')
+
+    def test_readiness_depends_on_database(self):
+        self.assertEqual(self.get('/readyz'), 'ready')
+        self.store.count = lambda: (_ for _ in ()).throw(ConnectionError('database down'))
+        with self.assertRaises(HTTPError) as error:
+            urlopen(self.url + '/readyz', timeout=5)
+        self.assertEqual(error.exception.code, 503)
 
     def test_unknown_path(self):
         with self.assertRaises(HTTPError) as error:

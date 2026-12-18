@@ -54,6 +54,17 @@ Extract official course material using UTF-8 encoding, identify exercise require
 - Implemented and locally unit-tested assessed exercises: 13/55. Runtime-verified in the cluster: 9/55 (1.1-1.9).
 - GitHub authentication, releases and official submissions remain pending.
 
+## Update 2026-12-18 — local cluster verification
+
+- All six application unit test suites passed. The deployment verification built and imported all six images and rolled out both databases and all four application deployments.
+- The todo image claim in `project` was initially blocked by an older volume bound to `default`. A separate project volume was created; the new claim is bound and the app serves and caches images.
+- The older course deployments in `default` were removed after their replacements in `exercises` and `project` were healthy. The old volume claims were retained.
+- HTTP checks passed for the reader, sequential Ping-pong responses, todo creation and rejection, image caching, request logs, and database persistence after restarts.
+- The first reminder Job failed because Wikipedia returned HTTP 403. An identifying User-Agent and redirect URL normalization fixed it; a subsequent Job completed and created a Wikipedia todo (HTTP 201).
+- Exercise 4.1 readiness endpoints and probes were added. Unit tests cover dependency failure responses, server-side manifest validation passed, and both deployments rolled out. The course's full database-removal scenario has not been run.
+- The full verification script's first run reported two failures: the old `default` deployments and the reminder Job. Both were fixed and verified with focused checks; a complete second run has not been performed.
+- GKE exercises remain local scaffolding because no Google Cloud project is available. GitHub releases and course submissions remain pending because GitHub authentication is unavailable.
+
 ## Update 2026-12-18 — exercises 2.1 to 2.10 implemented
 - Implemented exercises 2.1 through 2.10; 72 automated tests pass locally across six applications.
 - New services: `todo-backend` (todos in Postgres, request logging, 140 character limit) and `todo-cron` (hourly Wikipedia reminder CronJob).

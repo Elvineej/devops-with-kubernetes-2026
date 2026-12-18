@@ -75,6 +75,16 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == '/healthz':
             self.respond(200, b'ok', 'text/plain; charset=utf-8')
             return
+        if self.path == '/readyz':
+            try:
+                with urlopen(PING_PONG_URL, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+                    int(response.read().strip())
+            except Exception as error:
+                print(f'Ping-pong readiness check failed: {error}', flush=True)
+                self.respond(503, b'ping-pong unavailable', 'text/plain; charset=utf-8')
+                return
+            self.respond(200, b'ready', 'text/plain; charset=utf-8')
+            return
         if self.path != '/':
             self.send_error(404)
             return

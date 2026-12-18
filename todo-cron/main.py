@@ -2,7 +2,7 @@
 import os
 import sys
 from urllib.error import HTTPError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urljoin
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 RANDOM_ARTICLE_URL = os.environ.get('RANDOM_ARTICLE_URL',
@@ -24,16 +24,17 @@ def random_article_url(url=None, timeout=None):
     timeout = REQUEST_TIMEOUT_SECONDS if timeout is None else timeout
     opener = build_opener(KeepRedirect)
     try:
-        with opener.open(url, timeout=timeout) as response:
+        request = Request(url, headers={'User-Agent': 'DevOpsKubernetesCourse/1.0 (student exercise)'})
+        with opener.open(request, timeout=timeout) as response:
             location = response.headers.get('Location')
             if location:
-                return location
+                return urljoin(url, location)
             raise RuntimeError(f'{url} answered {response.status} without a Location header')
     except HTTPError as error:
         location = error.headers.get('Location')
         if not location:
             raise RuntimeError(f'{url} answered {error.code} without a Location header') from error
-        return location
+        return urljoin(url, location)
 
 
 def create_todo(content, url=None, timeout=None, sender=None):

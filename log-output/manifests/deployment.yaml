@@ -62,3 +62,9 @@ spec:
             - name: config
               mountPath: /config
               readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 3000
+            initialDelaySeconds: 3
+            periodSeconds: 5

@@ -1,4 +1,5 @@
 import tempfile
+from io import BytesIO
 import unittest
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -112,6 +113,17 @@ class ReaderHTTPTest(unittest.TestCase):
     def test_health_endpoint(self):
         with urlopen(self.url + '/healthz', timeout=5) as response:
             self.assertEqual(response.read(), b'ok')
+
+    def test_readiness_depends_on_ping_pong(self):
+        original_urlopen = main.urlopen
+        self.addCleanup(lambda: setattr(main, 'urlopen', original_urlopen))
+        main.urlopen = lambda *args, **kwargs: BytesIO(b'3')
+        with urlopen(self.url + '/readyz', timeout=5) as response:
+            self.assertEqual(response.read(), b'ready')
+        main.urlopen = lambda *args, **kwargs: (_ for _ in ()).throw(ConnectionError('down'))
+        with self.assertRaises(HTTPError) as error:
+            urlopen(self.url + '/readyz', timeout=5)
+        self.assertEqual(error.exception.code, 503)
 
     def test_unknown_path(self):
         with self.assertRaises(HTTPError) as error:

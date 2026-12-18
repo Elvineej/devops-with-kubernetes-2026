@@ -65,8 +65,8 @@ Pass 'images imported'
 
 # ------------------------------------------------------- persistent volumes
 Step 'Preparing the persistent volume directory on the node'
-Invoke-Checked 'docker' @('exec', $node, 'mkdir', '-p', '/tmp/kube-todo-image') | Out-Null
-Invoke-Checked 'docker' @('exec', $node, 'chmod', '777', '/tmp/kube-todo-image') | Out-Null
+Invoke-Checked 'docker' @('exec', $node, 'mkdir', '-p', '/tmp/kube-todo-image-project') | Out-Null
+Invoke-Checked 'docker' @('exec', $node, 'chmod', '777', '/tmp/kube-todo-image-project') | Out-Null
 Pass 'node directory ready'
 
 # ---------------------------------------------------------------- manifests

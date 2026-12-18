@@ -42,6 +42,14 @@ class RandomArticleTest(unittest.TestCase):
         self.addCleanup(lambda: setattr(main, 'build_opener', original_build_opener))
         self.assertEqual(main.random_article_url(), article)
 
+    def test_normalizes_protocol_relative_redirect(self):
+        error = HTTPError('https://en.wikipedia.org/wiki/Special:Random', 302, 'Found',
+                          headers('//en.wikipedia.org/wiki/Kubernetes'), None)
+        opener = type('Opener', (), {'open': lambda self, url, timeout=None: (_ for _ in ()).throw(error)})()
+        main.build_opener = lambda *args: opener
+        self.addCleanup(lambda: setattr(main, 'build_opener', original_build_opener))
+        self.assertEqual(main.random_article_url(), 'https://en.wikipedia.org/wiki/Kubernetes')
+
     def test_missing_location_header_is_an_error(self):
         opener = type('Opener', (), {'open': lambda self, url, timeout=None: FakeResponse(200)})()
         main.build_opener = lambda *args: opener

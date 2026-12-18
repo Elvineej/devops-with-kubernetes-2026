@@ -7,7 +7,10 @@ from store import MemoryCounterStore, PostgresCounterStore
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path == '/pingpong':
+        # Respond at both / and /pingpong so the app works behind an Ingress
+        # that maps it to /pingpong and behind a Gateway that rewrites
+        # /pingpong to / (course exercises 3.2 and 3.4).
+        if self.path in ('/', '/pingpong'):
             number = self.server.store.take_number()
             self.respond(200, f'pong {number}'.encode('utf-8'))
             return
@@ -16,6 +19,15 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == '/healthz':
             self.respond(200, b'ok')
+            return
+        if self.path == '/readyz':
+            try:
+                self.server.store.count()
+            except Exception as error:
+                print(f'Database readiness check failed: {error}', flush=True)
+                self.respond(503, b'database unavailable')
+                return
+            self.respond(200, b'ready')
             return
         self.send_error(404)
 
