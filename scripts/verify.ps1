@@ -120,9 +120,11 @@ Step 'Exercise 1.10 — writer and reader share a file'
 # A deployment's label selector also matches pods left over from superseded
 # ReplicaSets, so address the pod belonging to the current template.
 function Get-CurrentPod($app) {
-    $hash = (Invoke-Checked 'kubectl' @('get', 'rs', '-l', "app=$app", '--sort-by=.metadata.creationTimestamp',
-        '-o', 'jsonpath={.items[-1:].metadata.labels.pod-template-hash}')).Trim()
+    $hash = (Invoke-Checked 'kubectl' @('get', 'rs', '-l', "app=$app",
+        '-o', 'jsonpath={.items[?(@.spec.replicas>0)].metadata.labels.pod-template-hash}')).Trim()
+    if (-not $hash) { throw "no active ReplicaSet for app=$app" }
     return (Invoke-Checked 'kubectl' @('get', 'pods', '-l', "app=$app,pod-template-hash=$hash",
+        '--field-selector=status.phase=Running',
         '-o', 'jsonpath={.items[0].metadata.name}')).Trim()
 }
 
