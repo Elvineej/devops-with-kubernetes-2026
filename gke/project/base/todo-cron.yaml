@@ -25,5 +25,5 @@ spec:
                 - name: TODO_BACKEND_URL
                   valueFrom: { configMapKeyRef: { name: todo-app-config, key: TODO_BACKEND_URL } }
               resources:
-                requests: { cpu: "10m", memory: "32Mi" }
-                limits:   { cpu: "100m", memory: "64Mi" }
+                requests: { cpu: "50m", memory: "52Mi", ephemeral-storage: "1Gi" }
+                limits:   { cpu: "100m", memory: "64Mi", ephemeral-storage: "1Gi" }

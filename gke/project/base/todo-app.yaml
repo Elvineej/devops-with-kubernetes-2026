@@ -56,8 +56,8 @@ spec:
           ports:
             - containerPort: 3000
           resources:
-            requests: { cpu: "10m", memory: "32Mi" }
-            limits:   { cpu: "100m", memory: "64Mi" }
+            requests: { cpu: "50m", memory: "52Mi", ephemeral-storage: "1Gi" }
+            limits:   { cpu: "100m", memory: "64Mi", ephemeral-storage: "1Gi" }
           readinessProbe:
             httpGet: { path: /healthz, port: 3000 }
             initialDelaySeconds: 3
