@@ -192,3 +192,8 @@ Extract official course material using UTF-8 encoding, identify exercise require
 
 - Exercise 5.1 was deployed to the local `k3d-k3s-default` cluster. The DummySite controller created the expected nginx Deployment and Service, which served the Example Domain page. Deletion initially failed with HTTP 403 due to missing `deletecollection` RBAC. After adding that permission, deleting the DummySite removed both child resources.
 - Exercise 5.4 was deployed to GKE. Its init container downloaded the Kubernetes Wikipedia page, and both nginx and the random-page sidecar became Ready. A manual invocation of the sidecar download wrote a random page to the shared volume; nginx returned HTTP 200 for both pages. The recurring randomized sleep remains configured.
+
+## Update 2026-12-19 (evening) — chapter 6 remaining exercises identified + offline ones built
+- Full chapter 6 enumerated: 5.1 (CRD, done), 5.2 (Istio getting started), 5.3 (greeter service-mesh), 5.4 (Wikipedia init+sidecar, done), 5.5 (Rancher vs OpenShift), 5.6 (Knative serverless), 5.7 (Ping-pong serverless), 5.8 (CNCF landscape), 5.9 (the end / submit repo). With 0.1 preliminary, course total is 55.
+- Built offline (no cluster): 5.5 written comparison (docs/5.5-platform-comparison.md), 5.8 landscape tool list (docs/5.8-cncf-landscape.md), and the greeter service for 5.3 (greeter/ with code, tests, Istio 75/25 split manifests). 3 greeter tests pass.
+- Still need the cluster + screenshots (user): 5.2, 5.3 Kiali, 5.6, 5.7 serverless. 5.9 is just the repo URL, submitted last.
