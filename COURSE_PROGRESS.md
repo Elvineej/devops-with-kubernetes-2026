@@ -127,3 +127,10 @@ Extract official course material using UTF-8 encoding, identify exercise require
 - 3.1 moved from scaffolded to verified; release tag points at the deploy commit.
 - GKE pipeline (billing, cluster, registry, build/push, apply, LoadBalancer) proven end to end and reusable for the remaining GKE exercises.
 - Cluster left running (costs credits) pending decision to continue or tear down.
+
+## Update 2026-12-19 — GKE Gateway and project
+
+- Exercises 3.3 and 3.4 were verified on the existing GKE cluster. The Gateway was initially blocked by Ingress-only BackendConfig annotations; removing those let the Gateway become Programmed with an external address. Its HealthCheckPolicies reported success. HTTP `/` returned Log output and `/pingpong` returned Ping-pong. The 3.4 HTTPRoute included a reconciled URLRewrite filter, and `/pingpong` returned HTTP 200 through the Gateway.
+- Built and pushed `todo-app`, `todo-backend`, and `todo-cron` images tagged `3.5` to Artifact Registry. Deployed them, PostgreSQL, and the reminder CronJob into namespace `project` through Kustomize. All three Pods became Ready; the app successfully called the backend over the ClusterIP Service. An external Ingress address and end-to-end HTTP check are still pending, so 3.5 is not yet fully verified.
+- The database password was generated into a cluster Secret and was not committed. The deployment script filters the placeholder Secret out of the Kustomize output.
+- Additional course exercises 4.10 and 5.4–5.8 were identified in the published 2026 exercise list and still need work. The earlier 55-exercise count was incomplete.

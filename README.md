@@ -45,6 +45,9 @@ Each application keeps its own `manifests/` directory with the `Deployment`,
 | 2.9 The project, step 12 | [`todo-cron/`](todo-cron) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/2.9) |
 | 2.10 The project, step 13 | [`todo-backend/`](todo-backend) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/2.10) |
 | 3.1 Pingpong GKE | [`gke/exercises/3.1/`](gke/exercises/3.1) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.1) |
+| 3.2 Back to Ingress | [`gke/exercises/3.2/`](gke/exercises/3.2) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.2) |
+| 3.3 To the Gateway | [`gke/exercises/3.3/`](gke/exercises/3.3) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.3) |
+| 3.4 Rewritten routing | [`gke/exercises/3.3/`](gke/exercises/3.3) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.4) |
 | 3.9 DBaaS vs DIY | [`README.md`](README.md) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.9) |
 | 4.1 Readiness probe | [`ping-pong/`](ping-pong), [`log-output/`](log-output) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.1) |
 | 4.2 The project, step 21 | [`todo-app/`](todo-app), [`todo-backend/`](todo-backend) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.2) |

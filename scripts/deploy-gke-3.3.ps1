@@ -24,6 +24,9 @@ Run 'gcloud' @('container','clusters','get-credentials',$Cluster,'--location',$R
 Step 'Removing the Ingress (replaced by the Gateway)'
 kubectl delete ingress exercises-ingress -n exercises --ignore-not-found 2>$null
 
+Step 'Removing Ingress-only BackendConfig annotations from the Services'
+Run 'kubectl' @('annotate','service','ping-pong-svc','log-output-svc','-n','exercises','cloud.google.com/backend-config-')
+
 Step 'Applying the Gateway, HTTPRoute and health-check policies'
 Run 'kubectl' @('apply','-f',(Join-Path $root 'gke\exercises\3.3\gateway.yaml'))
 
