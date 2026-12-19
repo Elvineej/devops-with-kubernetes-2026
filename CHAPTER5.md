@@ -12,6 +12,7 @@ Other exercises in this chapter still need their own runtime verification.
 | 4.7 Baby steps to GitOps | Log output via ArgoCD, synced and healthy on GKE | [`argocd/log-output-application.yaml`](argocd/log-output-application.yaml) |
 | 4.8 Project GitOps (main) | Project via ArgoCD; CI commits image tags to Git | [`argocd/project-application.yaml`](argocd/project-application.yaml) |
 | 4.9 Staging + production | Staging follows main; tag workflow deploys production; both verified on GKE | [`argocd/`](argocd) + `gke/project/overlays/{staging,production}` |
+| 4.10 Separate repositories | Active Argo CD project configuration is in a [second repository](https://github.com/Elvineej/devops-with-kubernetes-2026-config); CI updates it | [application workflows](.github/workflows) |
 
 ## 4.3 — Prometheus query
 

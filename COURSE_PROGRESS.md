@@ -169,3 +169,9 @@ Extract official course material using UTF-8 encoding, identify exercise require
 - A manual production backup Job completed and uploaded a compressed SQL dump to Cloud Storage. Staging has no backup CronJob.
 - With six Ready broadcaster replicas in production, a test todo produced one matching broadcaster log and exactly one POST at the external Generic webhook capture service. The payload was `{"user":"bot","message":"A todo was created: six-prod-replicas-ack-verified"}`. Replicas were returned to two and Argo CD self-heal re-enabled.
 - The external webhook capture URL is temporary (one hour). The separate Cloud Run receiver remains Ready but its public `run.app` URL returns a frontend 404, so a lasting production destination still needs to replace the test URL.
+
+## Update 2026-12-19 — exercise 4.10 repository split
+
+- Created public GitHub repository `Elvineej/devops-with-kubernetes-2026-config` and moved active project Kustomize manifests there. Argo CD's project, staging, and production Applications were switched to that repository and all reported `Synced` after migration.
+- A dedicated write deploy key for the config repository is stored as the code repository's `CONFIG_DEPLOY_KEY` Actions secret. GitHub Actions run `50482222888` successfully built images and committed the main/staging image versions to the config repository. A first run exposed an accidentally passphrase-protected key; it was replaced and the failed run rerun successfully.
+- The configuration base was corrected to keep image tags in each overlay independently. A render check showed project and staging on `d5fb0c2` while production remained on `eca3bc4`; the production live Deployment then switched to `eca3bc4`. The tag workflow still needs an end-to-end test against the new repository.

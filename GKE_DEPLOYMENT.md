@@ -5,6 +5,12 @@ have been deployed and verified in project `sublime-amp-279916`, cluster
 `dwk` in `europe-north1`. See `COURSE_PROGRESS.md` for the verification record.
 The GKE cluster and its load balancers remain running and consume credits.
 
+Exercise 4.10 moves the active project GitOps manifests to the separate
+[configuration repository](https://github.com/Elvineej/devops-with-kubernetes-2026-config).
+The manifests under `gke/project/` here remain as the chapter 3 exercise
+record and for branch environments. Main and tag workflows write image
+versions to the configuration repository, which Argo CD watches.
+
 ## Placeholders to replace
 
 | Placeholder | Where | Meaning |
