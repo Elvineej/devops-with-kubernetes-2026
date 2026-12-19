@@ -1,0 +1,33 @@
+# Exercise 5.7 — run Ping-pong as a Knative (serverless) Service.
+# UNTESTED scaffold. Needs Knative Serving installed (exercise 5.6) and the
+# ping-pong Postgres StatefulSet + secret from earlier still present.
+# Knative injects the $PORT env and routes to it; ping-pong already reads PORT,
+# so do NOT hard-code a port here.
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: pingpong
+  namespace: exercises
+spec:
+  template:
+    metadata:
+      annotations:
+        # keep one instance warm so the DB-backed counter stays responsive;
+        # drop this to let it scale to zero and demonstrate cold starts.
+        autoscaling.knative.dev/minScale: "1"
+    spec:
+      containers:
+        # On GKE use the Artifact Registry image; on local k3d build+import
+        # ping-pong and use that image name instead.
+        - image: europe-north1-docker.pkg.dev/sublime-amp-279916/dwk/ping-pong:gke
+          env:
+            - name: POSTGRES_HOST
+              value: ping-pong-postgres-0.ping-pong-postgres-svc
+            - name: POSTGRES_PORT
+              value: "5432"
+            - name: POSTGRES_DATABASE
+              valueFrom: { secretKeyRef: { name: ping-pong-postgres-secret, key: POSTGRES_DB } }
+            - name: POSTGRES_USER
+              valueFrom: { secretKeyRef: { name: ping-pong-postgres-secret, key: POSTGRES_USER } }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: ping-pong-postgres-secret, key: POSTGRES_PASSWORD } }
