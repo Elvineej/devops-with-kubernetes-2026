@@ -5,6 +5,10 @@ on:
     tags:
       - '[0-9]*'
 
+concurrency:
+  group: config-repo-publish
+  cancel-in-progress: false
+
 jobs:
   advance-production:
     runs-on: ubuntu-latest

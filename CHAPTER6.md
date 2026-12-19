@@ -1,15 +1,14 @@
 # Chapter 6 — Under the hood (5.x exercises)
 
-Status of the chapter 6 exercises. 5.1 is implemented and unit-tested; the
-Istio exercises are install-and-observe tasks that need a running cluster and
-are submitted as screenshots, so only their manifests and a guide are here.
+Status of the chapter 6 exercises. 5.1 and 5.4 have been verified on running
+clusters. The service mesh and serverless exercises still need live setup.
 
 | Exercise | What it asks | Here |
 | --- | --- | --- |
-| 5.1 DIY CRD & Controller | A `DummySite` resource + controller that copies a website | **Implemented** — [`crd-dummysite/`](crd-dummysite) |
+| 5.1 DIY CRD & Controller | A `DummySite` resource + controller that copies a website | **Live verified on k3d** — [`crd-dummysite/`](crd-dummysite) |
 | 5.2 Getting started with Istio | Install Istio ambient, deploy the sample app, view it in Kiali | Guide below; cluster-only |
 | 5.3 Istio for your own app | Deploy an app into the mesh, do a canary split, view in Kiali | [`istio/hello.yaml`](istio/hello.yaml), [`istio/hello-canary.yaml`](istio/hello-canary.yaml) |
-| 5.x Sidecars / init containers | Observe injected sidecars | Conceptual + cluster observation |
+| 5.4 Wikipedia with init and sidecar | Serve downloaded Wikipedia pages through nginx and a shared volume | **Live verified on GKE** — [`chapter6/wikipedia/`](chapter6/wikipedia) |
 
 The "Kubernetes internals" page of chapter 6 is explanatory and has no
 build exercise.

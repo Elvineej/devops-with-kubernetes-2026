@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wikipedia
+  namespace: exercises
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: wikipedia }
+  template:
+    metadata:
+      labels: { app: wikipedia }
+    spec:
+      volumes:
+        - name: pages
+          emptyDir: {}
+      initContainers:
+        - name: kubernetes-page
+          image: curlimages/curl:8.17.0
+          command:
+            - sh
+            - -ec
+            - curl --fail --location --retry 3 --retry-delay 2 --output /site/index.html https://en.wikipedia.org/wiki/Kubernetes
+          volumeMounts:
+            - name: pages
+              mountPath: /site
+          resources:
+            requests: { cpu: 50m, memory: 64Mi, ephemeral-storage: 1Gi }
+            limits: { cpu: 200m, memory: 128Mi, ephemeral-storage: 1Gi }
+      containers:
+        - name: nginx
+          image: nginx:alpine
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: pages
+              mountPath: /usr/share/nginx/html
+              readOnly: true
+          readinessProbe:
+            httpGet: { path: /, port: 80 }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 50m, memory: 64Mi, ephemeral-storage: 1Gi }
+            limits: { cpu: 200m, memory: 128Mi, ephemeral-storage: 1Gi }
+        - name: random-page-sidecar
+          image: curlimages/curl:8.17.0
+          command:
+            - sh
+            - -ec
+            - |
+              while true; do
+                random_number=$(od -An -N2 -tu2 /dev/urandom | tr -d ' ')
+                sleep "$((300 + random_number % 601))"
+                if curl --fail --location --retry 3 --retry-delay 2 \
+                  --output /site/random.html.next https://en.wikipedia.org/wiki/Special:Random; then
+                  mv /site/random.html.next /site/random.html
+                else
+                  rm -f /site/random.html.next
+                fi
+              done
+          volumeMounts:
+            - name: pages
+              mountPath: /site
+          resources:
+            requests: { cpu: 50m, memory: 64Mi, ephemeral-storage: 1Gi }
+            limits: { cpu: 200m, memory: 128Mi, ephemeral-storage: 1Gi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wikipedia
+  namespace: exercises
+spec:
+  selector: { app: wikipedia }
+  ports:
+    - port: 80
+      targetPort: 80

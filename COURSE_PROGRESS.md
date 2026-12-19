@@ -187,3 +187,8 @@ Extract official course material using UTF-8 encoding, identify exercise require
 - The `4.10` tag triggered successful GitHub Actions run `50515704499`. Its production image references were committed to the separate config repository at `93104f7`; Argo CD reported `Synced` and `Healthy` for all project environments. The production Ingress returned HTTP 200. Release `4.10` was published.
 - Installed Prometheus in namespace `monitoring`; a live query counted one pod created by a StatefulSet in that namespace. The course example uses a namespace named `prometheus` and expects three. The query pattern is the same; screenshot is in `docs/4.3-prometheus-query.png`.
 - Installed Argo Rollouts and replaced Ping-pong with a Rollout. A deliberately low CPU threshold caused AnalysisRun `ping-pong-dbcbf954-2-1` to fail with value `0.023482968162122673`, aborting the update. The normal threshold was restored, and the stable Rollout is healthy with two available replicas. See `docs/4.4-canary-verification.md`.
+
+## Update 2026-12-19 — chapter 6 live checks
+
+- Exercise 5.1 was deployed to the local `k3d-k3s-default` cluster. The DummySite controller created the expected nginx Deployment and Service, which served the Example Domain page. Deletion initially failed with HTTP 403 due to missing `deletecollection` RBAC. After adding that permission, deleting the DummySite removed both child resources.
+- Exercise 5.4 was deployed to GKE. Its init container downloaded the Kubernetes Wikipedia page, and both nginx and the random-page sidecar became Ready. A manual invocation of the sidecar download wrote a random page to the shared volume; nginx returned HTTP 200 for both pages. The recurring randomized sleep remains configured.

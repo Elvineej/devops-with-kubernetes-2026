@@ -17,6 +17,10 @@ on:
     branches:
       - '**'
 
+concurrency:
+  group: config-repo-publish
+  cancel-in-progress: false
+
 env:
   GAR_LOCATION: europe-north1
   REPOSITORY: dwk

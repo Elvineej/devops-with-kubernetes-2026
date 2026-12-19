@@ -56,5 +56,8 @@ Deleting the DummySite removes the deployment and service:
     python -m unittest discover -s crd-dummysite/controller
 
 The tests cover the child-manifest templating, the label/selector wiring, the
-shell-injection guard, and the event-to-action decision. The live watch loop
-needs a cluster and is not unit tested.
+shell-injection guard, and the event-to-action decision. On 2026-12-19 the live
+watch loop was also verified on `k3d-k3s-default`: it created an nginx
+Deployment and Service for `example`, served the Example Domain page, and
+deleted both children when the DummySite was deleted. The live test caught a
+missing `deletecollection` RBAC permission, which is now included.
