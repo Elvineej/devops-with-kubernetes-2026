@@ -32,5 +32,5 @@ spec:
                   name: broadcaster-webhook
                   key: GENERIC_WEBHOOK_URL
           resources:
-            requests: { cpu: "10m", memory: "32Mi" }
-            limits:   { cpu: "100m", memory: "64Mi" }
+            requests: { cpu: "50m", memory: "52Mi", ephemeral-storage: "1Gi" }
+            limits:   { cpu: "100m", memory: "64Mi", ephemeral-storage: "1Gi" }
