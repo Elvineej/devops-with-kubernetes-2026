@@ -13,7 +13,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/Elvineej/devops-with-kubernetes-2026
-    path: log-output/manifests
+    path: gke/exercises/log-output-gitops
     targetRevision: HEAD
   destination:
     server: https://kubernetes.default.svc

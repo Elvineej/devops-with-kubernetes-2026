@@ -1,0 +1,89 @@
+# GKE-ready Log output for ArgoCD (exercise 4.7). Real Artifact Registry images
+# so ArgoCD can sync it straight from the repo. Needs ping-pong-svc in the
+# exercises namespace (deployed by exercise 3.2).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: exercises
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: log-output-config
+  namespace: exercises
+data:
+  MESSAGE: hello world
+  information.txt: |
+    this text is from file
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: log-output
+  namespace: exercises
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: log-output
+  template:
+    metadata:
+      labels:
+        app: log-output
+    spec:
+      securityContext: { runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001 }
+      volumes:
+        - name: shared-logs
+          emptyDir: {}
+        - name: config
+          configMap:
+            name: log-output-config
+            items:
+              - key: information.txt
+                path: information.txt
+      containers:
+        - name: writer
+          image: europe-north1-docker.pkg.dev/sublime-amp-279916/dwk/log-output-writer:gke
+          env:
+            - name: LOG_FILE
+              value: /shared/log.txt
+          volumeMounts:
+            - name: shared-logs
+              mountPath: /shared
+        - name: reader
+          image: europe-north1-docker.pkg.dev/sublime-amp-279916/dwk/log-output-reader:gke
+          ports: [{ containerPort: 3000 }]
+          env:
+            - name: PORT
+              value: "3000"
+            - name: LOG_FILE
+              value: /shared/log.txt
+            - name: INFORMATION_FILE
+              value: /config/information.txt
+            - name: PING_PONG_URL
+              value: http://ping-pong-svc/pings
+            - name: MESSAGE
+              valueFrom: { configMapKeyRef: { name: log-output-config, key: MESSAGE } }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 3000 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          volumeMounts:
+            - name: shared-logs
+              mountPath: /shared
+              readOnly: true
+            - name: config
+              mountPath: /config
+              readOnly: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: log-output-svc
+  namespace: exercises
+spec:
+  type: ClusterIP
+  selector:
+    app: log-output
+  ports:
+    - { name: http, port: 80, targetPort: 3000 }
