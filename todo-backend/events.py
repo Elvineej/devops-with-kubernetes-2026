@@ -55,10 +55,14 @@ def publish(action, todo, url=None, sender=None):
             except socket.timeout:
                 pass
             sock.sendall(frame)
-            try:
-                sock.recv(4096)  # +OK / PONG
-            except socket.timeout:
-                pass
+            response = b''
+            while b'PONG\r\n' not in response:
+                chunk = sock.recv(4096)
+                if not chunk:
+                    raise ConnectionError('NATS closed before PONG')
+                response += chunk
+                if b'-ERR' in response or len(response) > 16384:
+                    raise ConnectionError('NATS rejected the publish')
         return True
     except Exception as error:  # noqa: BLE001 - broadcasting is best-effort
         print(f'WARNING could not publish todo event to NATS: {error}', flush=True)

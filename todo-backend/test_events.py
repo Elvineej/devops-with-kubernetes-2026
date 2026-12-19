@@ -1,5 +1,6 @@
 import json
 import unittest
+from unittest.mock import MagicMock, patch
 
 import events
 
@@ -39,6 +40,15 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(captured['url'], 'nats://h:4222')
         self.assertIn(b'PUB todos.events', captured['frame'])
         self.assertIn(b'buy milk', captured['frame'])
+
+    @patch('events.socket.create_connection')
+    def test_waits_for_broker_pong_before_closing(self, connect):
+        connection = MagicMock()
+        connection.recv.side_effect = [b'INFO {}\r\n', b'+OK\r\n', b'PONG\r\n']
+        connect.return_value.__enter__.return_value = connection
+        self.assertTrue(events.publish('created', 'buy milk', url='nats://broker:4222'))
+        self.assertEqual(connection.recv.call_count, 3)
+        connection.sendall.assert_called_once()
 
 
 if __name__ == '__main__':
