@@ -48,6 +48,7 @@ Each application keeps its own `manifests/` directory with the `Deployment`,
 | 3.2 Back to Ingress | [`gke/exercises/3.2/`](gke/exercises/3.2) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.2) |
 | 3.3 To the Gateway | [`gke/exercises/3.3/`](gke/exercises/3.3) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.3) |
 | 3.4 Rewritten routing | [`gke/exercises/3.3/`](gke/exercises/3.3) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.4) |
+| 3.5 The project, step 14 | [`gke/project/`](gke/project) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.5) |
 | 3.9 DBaaS vs DIY | [`README.md`](README.md) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.9) |
 | 4.1 Readiness probe | [`ping-pong/`](ping-pong), [`log-output/`](log-output) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.1) |
 | 4.2 The project, step 21 | [`todo-app/`](todo-app), [`todo-backend/`](todo-backend) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.2) |
