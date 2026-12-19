@@ -7,11 +7,11 @@ resources:
   - ingress.yaml
 images:
   - name: TODO_APP_IMAGE
-    newName: europe-north1-docker.pkg.dev/PROJECT_ID/dwk/todo-app
-    newTag: latest
+    newName: europe-north1-docker.pkg.dev/sublime-amp-279916/dwk/todo-app
+    newTag: 1525a9f90b2963d97d6208098b4b174c73ca8a57
   - name: TODO_BACKEND_IMAGE
-    newName: europe-north1-docker.pkg.dev/PROJECT_ID/dwk/todo-backend
-    newTag: latest
+    newName: europe-north1-docker.pkg.dev/sublime-amp-279916/dwk/todo-backend
+    newTag: 1525a9f90b2963d97d6208098b4b174c73ca8a57
   - name: TODO_CRON_IMAGE
-    newName: europe-north1-docker.pkg.dev/PROJECT_ID/dwk/todo-cron
-    newTag: latest
+    newName: europe-north1-docker.pkg.dev/sublime-amp-279916/dwk/todo-cron
+    newTag: 1525a9f90b2963d97d6208098b4b174c73ca8a57
