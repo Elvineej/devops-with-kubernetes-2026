@@ -22,7 +22,7 @@ function Soft($f,$a){ & $f @a; if ($LASTEXITCODE -ne 0){ Write-Host "   (step re
 Step "Ensuring a k3d cluster called $ClusterName exists"
 k3d cluster list $ClusterName 2>$null 1>$null
 if ($LASTEXITCODE -ne 0) {
-    Soft 'k3d' @('cluster','create',$ClusterName,'-p','8081:80@loadbalancer','--agents','2')
+    Soft 'k3d' @('cluster','create',$ClusterName,'--agents','2','--wait')
 } else {
     Write-Host "   cluster $ClusterName already present" -ForegroundColor DarkGray
 }
