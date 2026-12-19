@@ -143,3 +143,8 @@ Extract official course material using UTF-8 encoding, identify exercise require
 - Exercise 3.8: deleting that branch triggered run `50429974513`; it completed and the test namespace disappeared. The main `project` namespace and its Pods remained healthy.
 - Exercise 3.10: the daily backup CronJob uses a Kubernetes ServiceAccount linked to a Google service account by GKE Workload Identity. Manual Job `todo-backup-manual-2` completed and wrote a compressed dump to the regional Cloud Storage bucket. A downloaded copy decompressed to 2,125 bytes of SQL. The first manual Job failed while IAM permissions propagated and because object read permission was needed; the bucket now grants both object creator and viewer to the backup identity.
 - Exercise 3.11: all project application and database containers have resource requests and limits. In GKE, the ready Pods used about 1m CPU / 17Mi for the app, 1m / 24Mi for the backend, and 27m / 57Mi for PostgreSQL, below their live limits of 100m / 64Mi, 100m / 64Mi, and 250m / 256Mi respectively. GKE Autopilot adjusted the lower requests upward on the application Pods.
+
+## Update 2026-12-19 — exercise 3.12 Cloud Logging
+
+- A new todo was created through the live GKE Ingress. Cloud Logging returned the matching `todo-backend` event at 10:51:47 UTC in namespace `project`. The genuine Logs Explorer screenshot is in `docs/3.12-gke-logs.jpg`.
+- GitHub Actions run `50431037461` succeeded after the 3.10 and 3.11 changes were pushed.

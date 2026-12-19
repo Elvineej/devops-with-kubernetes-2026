@@ -1,6 +1,6 @@
 # Deploying to Google Kubernetes Engine
 
-These are the chapter 3 (GKE) exercises. Exercises 3.1–3.8 and 3.10–3.11
+These are the chapter 3 (GKE) exercises. Exercises 3.1–3.8 and 3.10–3.12
 have been deployed and verified in project `sublime-amp-279916`, cluster
 `dwk` in `europe-north1`. See `COURSE_PROGRESS.md` for the verification record.
 The GKE cluster and its load balancers remain running and consume credits.
@@ -61,11 +61,11 @@ Enable the Gateway API (needed for 3.3 / 3.4):
   `.github/workflows/cleanup.yaml` runs on branch deletion.
 - **3.9 DBaaS vs DIY** — written up in `README.md`.
 - **3.10 Database backup to Cloud Storage** — `backup-cronjob.yaml` in the
-  project overlay; create the `todo-backup-gcs-key` secret from the command
-  line as the comments describe.
+  project overlay runs daily using GKE Workload Identity. The manual test Job
+  uploaded a gzip compressed SQL dump to the project backup bucket.
 - **3.11 Resource requests and limits** — set on every container in `gke/`.
-- **3.12 GKE monitoring** — see `docs/3.12-gke-logs.md`; capture the log
-  screenshot after deploying.
+- **3.12 GKE monitoring** — see the verified Cloud Logging query and
+  [screenshot](docs/3.12-gke-logs.jpg).
 
 ## Required GitHub repository secrets (for the workflows)
 

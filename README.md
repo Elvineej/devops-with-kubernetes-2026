@@ -55,6 +55,7 @@ Each application keeps its own `manifests/` directory with the `Deployment`,
 | 3.9 DBaaS vs DIY | [`README.md`](README.md) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.9) |
 | 3.10 The project, step 18 | [`gke/project/overlays/project/backup-cronjob.yaml`](gke/project/overlays/project/backup-cronjob.yaml) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.10) |
 | 3.11 The project, step 19 | [`gke/project/`](gke/project) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.11) |
+| 3.12 The project, step 20 | [`docs/3.12-gke-logs.md`](docs/3.12-gke-logs.md) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.12) |
 | 4.1 Readiness probe | [`ping-pong/`](ping-pong), [`log-output/`](log-output) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.1) |
 | 4.2 The project, step 21 | [`todo-app/`](todo-app), [`todo-backend/`](todo-backend) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.2) |
 | 4.5 The project, step 22 | [`todo-app/`](todo-app), [`todo-backend/`](todo-backend) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.5) |
@@ -157,6 +158,7 @@ price.
 
 ## Deploying to Google Kubernetes Engine (chapter 3)
 
-The GKE exercises are in progress locally and have not been deployed. They
-require a Google Cloud project with billing enabled. Exercise 3.12 also
-requires a screenshot of GKE logs after a todo is created.
+The GKE exercises have been deployed to project `sublime-amp-279916`.
+Deployment details and verification are in [`GKE_DEPLOYMENT.md`](GKE_DEPLOYMENT.md).
+The [exercise 3.12 screenshot](docs/3.12-gke-logs.jpg) shows the todo creation
+event in Cloud Logging.
