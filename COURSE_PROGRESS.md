@@ -181,3 +181,9 @@ Extract official course material using UTF-8 encoding, identify exercise require
 - GitHub Actions run `50482644237` built images from the code repository and committed only project/staging image tags to the configuration repository. The production overlay retained its earlier tag, proving isolation between main commits and production.
 - Pushing test tag `4.10-rc1` triggered run `50515229229`, which built the tagged code image and committed the production tag to the configuration repository. Argo CD synced that revision; production app and backend Deployments rolled out, and all three project Applications reported `Synced` and `Healthy`.
 - The production Pod responded HTTP 200 internally. Its external GKE Ingress briefly returned HTTP 502 while the new backend health check propagated; external HTTP verification is being repeated before the final release.
+
+## Update 2026-12-19 — final 4.10 and monitoring/canary verification
+
+- The `4.10` tag triggered successful GitHub Actions run `50515704499`. Its production image references were committed to the separate config repository at `93104f7`; Argo CD reported `Synced` and `Healthy` for all project environments. The production Ingress returned HTTP 200. Release `4.10` was published.
+- Installed Prometheus in namespace `monitoring`; a live query counted one pod created by a StatefulSet in that namespace. The course example uses a namespace named `prometheus` and expects three. The query pattern is the same; screenshot is in `docs/4.3-prometheus-query.png`.
+- Installed Argo Rollouts and replaced Ping-pong with a Rollout. A deliberately low CPU threshold caused AnalysisRun `ping-pong-dbcbf954-2-1` to fail with value `0.023482968162122673`, aborting the update. The normal threshold was restored, and the stable Rollout is healthy with two available replicas. See `docs/4.4-canary-verification.md`.

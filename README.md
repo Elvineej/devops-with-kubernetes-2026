@@ -58,6 +58,8 @@ Each application keeps its own `manifests/` directory with the `Deployment`,
 | 3.12 The project, step 20 | [`docs/3.12-gke-logs.md`](docs/3.12-gke-logs.md) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.12) |
 | 4.1 Readiness probe | [`ping-pong/`](ping-pong), [`log-output/`](log-output) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.1) |
 | 4.2 The project, step 21 | [`todo-app/`](todo-app), [`todo-backend/`](todo-backend) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.2) |
+| 4.3 Prometheus | [live query screenshot](docs/4.3-prometheus-query.png) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.3) |
+| 4.4 Your canary | [live rollback verification](docs/4.4-canary-verification.md) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.4) |
 | 4.5 The project, step 22 | [`todo-app/`](todo-app), [`todo-backend/`](todo-backend) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.5) |
 | 4.6 Broadcaster | [`todo-broadcaster/`](todo-broadcaster) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.6) |
 | 4.7 Baby steps to GitOps | [`argocd/log-output-application.yaml`](argocd/log-output-application.yaml) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.7) |

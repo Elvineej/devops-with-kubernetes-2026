@@ -10,21 +10,20 @@ gcloud container clusters get-credentials $Cluster --location $Region 2>$null
 
 Step 'Installing Argo Rollouts'
 kubectl create namespace argo-rollouts --dry-run=client -o yaml | kubectl apply -f -
-kubectl apply -n argo-rollouts -f https://github.com/argoproj/argo-rollouts/releases/latest/download/install.yaml
+kubectl apply --server-side --force-conflicts -n argo-rollouts -f https://github.com/argoproj/argo-rollouts/releases/latest/download/install.yaml
 Step 'Waiting for the Argo Rollouts controller'
 kubectl rollout status deployment/argo-rollouts -n argo-rollouts --timeout=240s
 
 Step 'Installing Prometheus (prometheus-community/prometheus as release "prom" in monitoring)'
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts 2>$null
 helm repo update 2>$null
-helm upgrade --install prom prometheus-community/prometheus --namespace monitoring --create-namespace --wait --timeout 15m
+helm upgrade --install prom prometheus-community/prometheus --namespace monitoring --create-namespace --wait --timeout 15m --set prometheus-node-exporter.enabled=false --set prometheus-pushgateway.enabled=false --set server.persistentVolume.enabled=false
 
 Step 'Replacing the ping-pong Deployment with a Rollout + AnalysisTemplate'
 kubectl delete deployment ping-pong -n exercises --ignore-not-found
 kubectl apply -f (Join-Path $root 'chapter5\canary\analysistemplate.yaml')
 kubectl apply -f (Join-Path $root 'chapter5\canary\rollout.yaml')
-kubectl rollout status deployment/ping-pong -n exercises --timeout=60s 2>$null  # ignore: now a Rollout
-Start-Sleep -Seconds 20
+kubectl wait --for=condition=Available rollout/ping-pong -n exercises --timeout=180s
 Step 'Rollout status'
 kubectl get rollout ping-pong -n exercises -o wide
 kubectl get pods -n exercises -l app=ping-pong
