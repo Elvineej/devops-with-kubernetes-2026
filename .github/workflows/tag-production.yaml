@@ -46,5 +46,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add gke/project/overlays/production/kustomization.yaml
-          git commit -m "Publish production images for $GITHUB_REF_NAME ($GITHUB_SHA)"
-          git push origin HEAD:main
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish production images for $GITHUB_REF_NAME ($GITHUB_SHA)"
+            git push origin HEAD:main
+          fi

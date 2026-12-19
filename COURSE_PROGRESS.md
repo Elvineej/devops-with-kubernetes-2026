@@ -175,3 +175,9 @@ Extract official course material using UTF-8 encoding, identify exercise require
 - Created public GitHub repository `Elvineej/devops-with-kubernetes-2026-config` and moved active project Kustomize manifests there. Argo CD's project, staging, and production Applications were switched to that repository and all reported `Synced` after migration.
 - A dedicated write deploy key for the config repository is stored as the code repository's `CONFIG_DEPLOY_KEY` Actions secret. GitHub Actions run `50482222888` successfully built images and committed the main/staging image versions to the config repository. A first run exposed an accidentally passphrase-protected key; it was replaced and the failed run rerun successfully.
 - The configuration base was corrected to keep image tags in each overlay independently. A render check showed project and staging on `d5fb0c2` while production remained on `eca3bc4`; the production live Deployment then switched to `eca3bc4`. The tag workflow still needs an end-to-end test against the new repository.
+
+## Update 2026-12-19 — exercise 4.10 verified
+
+- GitHub Actions run `50482644237` built images from the code repository and committed only project/staging image tags to the configuration repository. The production overlay retained its earlier tag, proving isolation between main commits and production.
+- Pushing test tag `4.10-rc1` triggered run `50515229229`, which built the tagged code image and committed the production tag to the configuration repository. Argo CD synced that revision; production app and backend Deployments rolled out, and all three project Applications reported `Synced` and `Healthy`.
+- The production Pod responded HTTP 200 internally. Its external GKE Ingress briefly returned HTTP 502 while the new backend health check propagated; external HTTP verification is being repeated before the final release.
