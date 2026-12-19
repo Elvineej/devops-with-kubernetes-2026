@@ -10,4 +10,4 @@ kind: Kustomization
 namespace: PLACEHOLDER_BRANCH
 resources:
   - ../../base
-  - namespace.yaml
+# The deploy workflow creates the branch namespace before applying this overlay.
