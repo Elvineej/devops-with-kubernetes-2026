@@ -8,4 +8,4 @@ kind: Kustomization
 namespace: project
 resources:
   - ../../base
-# The backup job is applied after its bucket and identity are configured in 3.10.
+  - backup-cronjob.yaml

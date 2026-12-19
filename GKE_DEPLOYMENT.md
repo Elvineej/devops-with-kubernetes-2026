@@ -1,9 +1,9 @@
 # Deploying to Google Kubernetes Engine
 
-These are the chapter 3 (GKE) exercises. They are **scaffolded and committed
-but have not been deployed or verified**, because GKE requires a Google Cloud
-project with billing enabled. Fill in the placeholders below, then apply in
-order.
+These are the chapter 3 (GKE) exercises. Exercises 3.1–3.8 and 3.10–3.11
+have been deployed and verified in project `sublime-amp-279916`, cluster
+`dwk` in `europe-north1`. See `COURSE_PROGRESS.md` for the verification record.
+The GKE cluster and its load balancers remain running and consume credits.
 
 ## Placeholders to replace
 
@@ -69,4 +69,8 @@ Enable the Gateway API (needed for 3.3 / 3.4):
 
 ## Required GitHub repository secrets (for the workflows)
 
-`GKE_PROJECT`, `GKE_SA_KEY`, `GKE_CLUSTER`, `GKE_LOCATION`.
+`GKE_PROJECT`, `GKE_WIF_PROVIDER`, `GKE_DEPLOY_SA`, `GKE_CLUSTER`,
+`GKE_LOCATION`, and `TODO_POSTGRES_PASSWORD`. The workflow uses GitHub OIDC
+and Workload Identity Federation; it does not store a Google service-account
+key. The main environment's backup CronJob is applied separately after its
+bucket and workload identity are configured.

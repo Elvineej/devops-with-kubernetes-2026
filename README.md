@@ -49,7 +49,12 @@ Each application keeps its own `manifests/` directory with the `Deployment`,
 | 3.3 To the Gateway | [`gke/exercises/3.3/`](gke/exercises/3.3) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.3) |
 | 3.4 Rewritten routing | [`gke/exercises/3.3/`](gke/exercises/3.3) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.4) |
 | 3.5 The project, step 14 | [`gke/project/`](gke/project) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.5) |
+| 3.6 The project, step 15 | [`.github/workflows/deploy.yaml`](.github/workflows/deploy.yaml) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.6) |
+| 3.7 The project, step 16 | [`gke/project/overlays/branch/`](gke/project/overlays/branch) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.7) |
+| 3.8 The project, step 17 | [`.github/workflows/cleanup.yaml`](.github/workflows/cleanup.yaml) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.8) |
 | 3.9 DBaaS vs DIY | [`README.md`](README.md) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.9) |
+| 3.10 The project, step 18 | [`gke/project/overlays/project/backup-cronjob.yaml`](gke/project/overlays/project/backup-cronjob.yaml) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.10) |
+| 3.11 The project, step 19 | [`gke/project/`](gke/project) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/3.11) |
 | 4.1 Readiness probe | [`ping-pong/`](ping-pong), [`log-output/`](log-output) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.1) |
 | 4.2 The project, step 21 | [`todo-app/`](todo-app), [`todo-backend/`](todo-backend) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.2) |
 | 4.5 The project, step 22 | [`todo-app/`](todo-app), [`todo-backend/`](todo-backend) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.5) |
