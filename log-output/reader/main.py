@@ -9,6 +9,7 @@ LOG_FILE = Path(os.environ.get('LOG_FILE', '/shared/log.txt'))
 INFORMATION_FILE = Path(os.environ.get('INFORMATION_FILE', '/config/information.txt'))
 MESSAGE = os.environ.get('MESSAGE', '')
 PING_PONG_URL = os.environ.get('PING_PONG_URL', 'http://ping-pong-svc/pings')
+GREETER_URL = os.environ.get('GREETER_URL', '')  # e.g. http://greeter-svc (exercise 5.3)
 REQUEST_TIMEOUT_SECONDS = float(os.environ.get('REQUEST_TIMEOUT_SECONDS', '5'))
 
 _last_known_count = None
@@ -53,19 +54,37 @@ def fetch_ping_count(url=None, opener=None):
     return count
 
 
-def report(log_file=None, information_file=None, message=None, url=None, opener=None):
+def fetch_greeting(url=None, opener=None):
+    """Best-effort greeting from the greeter service (exercise 5.3). Disabled when unset."""
+    url = GREETER_URL if url is None else url
+    if not url:
+        return None
+    try:
+        if opener is None:
+            with urlopen(url, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+                return response.read().decode('utf-8').strip() or None
+        return (opener(url) or '').strip() or None
+    except Exception as error:  # noqa: BLE001 - a greeter outage must not break the page
+        print(f'Could not read the greeting from {url}: {error}', flush=True)
+        return None
+
+
+def report(log_file=None, information_file=None, message=None, url=None, opener=None,
+           greeter_url=None, greeter_opener=None):
     status = latest_status(log_file)
     if status is None:
         return None
     count = fetch_ping_count(url, opener)
     if count is None:
         return None
+    greeting = fetch_greeting(greeter_url, greeter_opener)
+    status_line = f'{greeting} {status}.' if greeting else f'{status}.'
     lines = []
     text = information(information_file)
     if text is not None:
         lines.append(f'file content: {text}')
     lines.append(f'env variable: MESSAGE={MESSAGE if message is None else message}')
-    lines.append(f'{status}.')
+    lines.append(status_line)
     lines.append(f'Ping / Pongs: {count}')
     return '\n'.join(lines)
 

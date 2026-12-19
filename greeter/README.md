@@ -18,8 +18,9 @@ URL and prepend the greeting to the status line, e.g.:
     hello 2026-12-19T…Z: <uuid>. Ping / Pongs: 3
 
 (Keep it best-effort like the pong fetch — a greeter outage shouldn't break the
-page.) This is left as a small edit to `log-output/reader/main.py` so it
-doesn't clash with other in-flight changes.
+page.) The reader is now wired: it reads `GREETER_URL` and prepends the greeting to
+the status line, best-effort (14 reader tests pass). Set `GREETER_URL=http://greeter-svc`
+on the reader deployment to enable it.
 
 ## Run (needs Istio ambient on the cluster)
 

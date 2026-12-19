@@ -39,6 +39,19 @@ class ReportTest(unittest.TestCase):
         self.log_file.write_text('a: 1\nb: 2\n', encoding='utf-8')
         self.assertIn('b: 2.', self.report())
 
+    def test_greeting_is_prepended_when_the_greeter_responds(self):
+        self.log_file.write_text('2026-05-18T12:15:17.705Z: abc\n', encoding='utf-8')
+        out = main.report(self.log_file, self.information_file, 'hi',
+                          'http://ping-pong/pings', lambda url: '3',
+                          greeter_url='http://greeter', greeter_opener=lambda url: 'hello')
+        self.assertIn('hello 2026-05-18T12:15:17.705Z: abc.', out)
+
+    def test_greeting_absent_when_greeter_unset(self):
+        self.log_file.write_text('2026-05-18T12:15:17.705Z: abc\n', encoding='utf-8')
+        out = self.report()
+        self.assertIn('2026-05-18T12:15:17.705Z: abc.', out)
+        self.assertNotIn('hello 2026', out)
+
     def test_report_without_the_configuration_file(self):
         self.log_file.write_text('a: 1\n', encoding='utf-8')
         lines = self.report().splitlines()
