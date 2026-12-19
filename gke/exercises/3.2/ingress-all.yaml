@@ -1,0 +1,275 @@
+# Exercise 3.2 — Log output and Ping-pong on GKE, exposed with an Ingress.
+# / routes to Log output, /pingpong routes to Ping-pong. Ping-pong answers at
+# both / and /pingpong, and health checks use /healthz via BackendConfig.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: exercises
+---
+# ---------- ping-pong database ----------
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ping-pong-postgres-secret
+  namespace: exercises
+type: Opaque
+stringData:
+  POSTGRES_DB: pingpong
+  POSTGRES_USER: pingpong
+  POSTGRES_PASSWORD: pingpong-gke-dev
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ping-pong-postgres-svc
+  namespace: exercises
+spec:
+  clusterIP: None
+  selector:
+    app: ping-pong-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: ping-pong-postgres
+  namespace: exercises
+spec:
+  serviceName: ping-pong-postgres-svc
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ping-pong-postgres
+  template:
+    metadata:
+      labels:
+        app: ping-pong-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17.2
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - secretRef:
+                name: ping-pong-postgres-secret
+          env:
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          resources:
+            requests: { cpu: "100m", memory: "256Mi" }
+            limits:   { cpu: "500m", memory: "512Mi" }
+          readinessProbe:
+            exec: { command: ["sh", "-c", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"] }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi
+---
+# ---------- ping-pong app ----------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ping-pong
+  namespace: exercises
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ping-pong
+  template:
+    metadata:
+      labels:
+        app: ping-pong
+    spec:
+      securityContext: { runAsUser: 10001, runAsGroup: 10001 }
+      containers:
+        - name: ping-pong
+          image: PING_PONG_IMAGE
+          ports: [{ containerPort: 3000 }]
+          env:
+            - name: PORT
+              value: "3000"
+            - name: POSTGRES_HOST
+              value: ping-pong-postgres-0.ping-pong-postgres-svc
+            - name: POSTGRES_PORT
+              value: "5432"
+            - name: POSTGRES_DATABASE
+              valueFrom: { secretKeyRef: { name: ping-pong-postgres-secret, key: POSTGRES_DB } }
+            - name: POSTGRES_USER
+              valueFrom: { secretKeyRef: { name: ping-pong-postgres-secret, key: POSTGRES_USER } }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: ping-pong-postgres-secret, key: POSTGRES_PASSWORD } }
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits:   { cpu: "500m", memory: "256Mi" }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 3000 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+---
+apiVersion: cloud.google.com/v1
+kind: BackendConfig
+metadata:
+  name: ping-pong-health
+  namespace: exercises
+spec:
+  healthCheck:
+    requestPath: /healthz
+    port: 3000
+    type: HTTP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ping-pong-svc
+  namespace: exercises
+  annotations:
+    cloud.google.com/neg: '{"ingress": true}'
+    cloud.google.com/backend-config: '{"default": "ping-pong-health"}'
+spec:
+  type: ClusterIP
+  selector:
+    app: ping-pong
+  ports:
+    - { name: http, port: 80, targetPort: 3000 }
+---
+# ---------- log output (writer + reader) ----------
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: log-output-config
+  namespace: exercises
+data:
+  MESSAGE: hello world
+  information.txt: |
+    this text is from file
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: log-output
+  namespace: exercises
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: log-output
+  template:
+    metadata:
+      labels:
+        app: log-output
+    spec:
+      securityContext: { runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001 }
+      volumes:
+        - name: shared-logs
+          emptyDir: {}
+        - name: config
+          configMap:
+            name: log-output-config
+            items:
+              - key: information.txt
+                path: information.txt
+      containers:
+        - name: writer
+          image: LOG_WRITER_IMAGE
+          env:
+            - name: LOG_FILE
+              value: /shared/log.txt
+          resources:
+            requests: { cpu: "50m", memory: "64Mi" }
+            limits:   { cpu: "200m", memory: "128Mi" }
+          volumeMounts:
+            - name: shared-logs
+              mountPath: /shared
+        - name: reader
+          image: LOG_READER_IMAGE
+          ports: [{ containerPort: 3000 }]
+          env:
+            - name: PORT
+              value: "3000"
+            - name: LOG_FILE
+              value: /shared/log.txt
+            - name: INFORMATION_FILE
+              value: /config/information.txt
+            - name: PING_PONG_URL
+              value: http://ping-pong-svc/pings
+            - name: MESSAGE
+              valueFrom: { configMapKeyRef: { name: log-output-config, key: MESSAGE } }
+          resources:
+            requests: { cpu: "50m", memory: "64Mi" }
+            limits:   { cpu: "200m", memory: "128Mi" }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 3000 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          volumeMounts:
+            - name: shared-logs
+              mountPath: /shared
+              readOnly: true
+            - name: config
+              mountPath: /config
+              readOnly: true
+---
+apiVersion: cloud.google.com/v1
+kind: BackendConfig
+metadata:
+  name: log-output-health
+  namespace: exercises
+spec:
+  healthCheck:
+    requestPath: /healthz
+    port: 3000
+    type: HTTP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: log-output-svc
+  namespace: exercises
+  annotations:
+    cloud.google.com/neg: '{"ingress": true}'
+    cloud.google.com/backend-config: '{"default": "log-output-health"}'
+spec:
+  type: ClusterIP
+  selector:
+    app: log-output
+  ports:
+    - { name: http, port: 80, targetPort: 3000 }
+---
+# ---------- Ingress ----------
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: exercises-ingress
+  namespace: exercises
+  annotations:
+    kubernetes.io/ingress.class: "gce"
+spec:
+  rules:
+    - http:
+        paths:
+          - path: /pingpong
+            pathType: Prefix
+            backend:
+              service:
+                name: ping-pong-svc
+                port: { number: 80 }
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: log-output-svc
+                port: { number: 80 }
