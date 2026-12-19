@@ -1,0 +1,30 @@
+name: Deploy tagged project to production
+
+on:
+  push:
+    tags:
+      - '[0-9]*'
+
+jobs:
+  advance-production:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ secrets.GKE_WIF_PROVIDER }}
+          service_account: ${{ secrets.GKE_DEPLOY_SA }}
+      - uses: google-github-actions/get-gke-credentials@v3
+        with:
+          cluster_name: ${{ secrets.GKE_CLUSTER }}
+          location: ${{ secrets.GKE_LOCATION }}
+      - name: Advance the Argo CD production Application to this tag
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          kubectl patch application project-production -n argocd --type merge \
+            -p "{\"spec\":{\"source\":{\"targetRevision\":\"$RELEASE_TAG\"}}}"
+          kubectl annotate application project-production -n argocd \
+            argocd.argoproj.io/refresh=hard --overwrite

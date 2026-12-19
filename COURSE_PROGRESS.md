@@ -155,3 +155,9 @@ Extract official course material using UTF-8 encoding, identify exercise require
 - Deployed the project Application from the same repository. Its first sync exposed placeholder registry image names; committed real Artifact Registry references and corrected resource requests to match GKE Autopilot. Argo CD then reported `Synced` and `Healthy`, and the todo Ingress returned HTTP 200.
 - GitHub Actions now builds project images and commits the immutable image tag to the repository on main. The workflow run for commit `aa637dd` succeeded and its GitOps image commit was observed on main (exercise 4.8). Branch environments retain the direct deployment path.
 - Exercises 4.9 and 4.10 still require separate staging/production environments and a separate configuration repository.
+
+## Update 2026-12-19 — staging and production preparation
+
+- NATS was installed on GKE with Helm. The staging project Argo CD Application synced and became healthy in namespace `project-staging`, with its own PostgreSQL Secret and PVCs. Its Ingress returned HTTP 200. Staging excludes the backup CronJob and sets the broadcaster webhook URL to empty.
+- The staging broadcaster was temporarily scaled to six Ready replicas. A single todo creation through the backend produced exactly one matching broadcaster log line across all six Pods, confirming queue-group delivery without duplicates. It was returned to two replicas afterward.
+- A production overlay now renders with the broadcaster and backup CronJob, and a separate Cloud Run Generic webhook receiver was deployed. Both generated Cloud Run URLs currently return a Google frontend 404 before any request reaches the container despite the service reporting Ready and public; production forwarding remains unverified.

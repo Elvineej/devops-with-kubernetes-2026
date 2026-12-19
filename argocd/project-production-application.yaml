@@ -11,7 +11,7 @@ spec:
   source:
     repoURL: https://github.com/Elvineej/devops-with-kubernetes-2026
     path: gke/project/overlays/production
-    targetRevision: "*"   # latest tag; see https://argo-cd.readthedocs.io tracking strategies
+    targetRevision: "4.9"  # the tag workflow advances this for each new release
   destination:
     server: https://kubernetes.default.svc
     namespace: project-production
