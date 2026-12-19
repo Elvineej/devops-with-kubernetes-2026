@@ -120,3 +120,10 @@ Extract official course material using UTF-8 encoding, identify exercise require
 - All chapter 5 items need a live cluster (Argo Rollouts/ArgoCD/NATS/Prometheus) and are not verified here; 4.1/4.2/4.5 are the other agent's.
 - Full local test sweep green across all 8 services.
 - Course coverage now: chapters 1-2 implemented+tested; 3 scaffolded; 4.x (chapter 5) implemented/scaffolded; 5.1 implemented, 5.2-5.3 scaffolded (chapter 6). Remaining: GKE deployment + all GitHub submissions, both blocked on the user.
+
+## Update 2026-12-19 — exercise 3.1 verified on GKE
+- Google Cloud project sublime-amp-279916, Autopilot cluster "dwk" in europe-north1.
+- Ping-pong built, pushed to Artifact Registry, deployed with a LoadBalancer; http://<LB-IP>/pingpong returned HTTP 200 "pong 0".
+- 3.1 moved from scaffolded to verified; release tag points at the deploy commit.
+- GKE pipeline (billing, cluster, registry, build/push, apply, LoadBalancer) proven end to end and reusable for the remaining GKE exercises.
+- Cluster left running (costs credits) pending decision to continue or tear down.
