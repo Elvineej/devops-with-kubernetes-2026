@@ -8,7 +8,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/Elvineej/devops-with-kubernetes-2026
+    repoURL: https://github.com/Elvineej/devops-with-kubernetes-2026-config
     path: gke/project/overlays/project
     targetRevision: HEAD
   destination:

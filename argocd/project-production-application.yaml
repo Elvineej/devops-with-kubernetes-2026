@@ -9,9 +9,9 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/Elvineej/devops-with-kubernetes-2026
+    repoURL: https://github.com/Elvineej/devops-with-kubernetes-2026-config
     path: gke/project/overlays/production
-    targetRevision: "4.9"  # the tag workflow advances this for each new release
+    targetRevision: HEAD  # the tag workflow commits the chosen image versions
   destination:
     server: https://kubernetes.default.svc
     namespace: project-production

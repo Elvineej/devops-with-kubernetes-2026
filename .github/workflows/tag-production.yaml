@@ -12,19 +12,39 @@ jobs:
       contents: read
       id-token: write
     steps:
+      - uses: actions/checkout@v4
       - uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: ${{ secrets.GKE_WIF_PROVIDER }}
           service_account: ${{ secrets.GKE_DEPLOY_SA }}
-      - uses: google-github-actions/get-gke-credentials@v3
-        with:
-          cluster_name: ${{ secrets.GKE_CLUSTER }}
-          location: ${{ secrets.GKE_LOCATION }}
-      - name: Advance the Argo CD production Application to this tag
+      - uses: google-github-actions/setup-gcloud@v3
+      - uses: imranismail/setup-kustomize@v3
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker europe-north1-docker.pkg.dev --quiet
+      - name: Build tagged project images
         env:
-          RELEASE_TAG: ${{ github.ref_name }}
+          BASE: europe-north1-docker.pkg.dev/${{ secrets.GKE_PROJECT }}/dwk
         run: |
-          kubectl patch application project-production -n argocd --type merge \
-            -p "{\"spec\":{\"source\":{\"targetRevision\":\"$RELEASE_TAG\"}}}"
-          kubectl annotate application project-production -n argocd \
-            argocd.argoproj.io/refresh=hard --overwrite
+          for app in todo-app todo-backend todo-cron; do
+            docker build -t "$BASE/$app:$GITHUB_SHA" "$app"
+            docker push "$BASE/$app:$GITHUB_SHA"
+          done
+      - uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.CONFIG_DEPLOY_KEY }}
+      - name: Commit production image references to configuration repository
+        env:
+          BASE: europe-north1-docker.pkg.dev/${{ secrets.GKE_PROJECT }}/dwk
+        run: |
+          git clone git@github.com:Elvineej/devops-with-kubernetes-2026-config.git config
+          cd config/gke/project/overlays/production
+          kustomize edit set image \
+            "TODO_APP_IMAGE=$BASE/todo-app:$GITHUB_SHA" \
+            "TODO_BACKEND_IMAGE=$BASE/todo-backend:$GITHUB_SHA" \
+            "TODO_CRON_IMAGE=$BASE/todo-cron:$GITHUB_SHA"
+          cd ../../../..
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add gke/project/overlays/production/kustomization.yaml
+          git commit -m "Publish production images for $GITHUB_REF_NAME ($GITHUB_SHA)"
+          git push origin HEAD:main
