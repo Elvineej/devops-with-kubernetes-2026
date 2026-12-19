@@ -27,12 +27,8 @@ if ($LASTEXITCODE -ne 0) {
     Write-Host "   cluster $ClusterName already present" -ForegroundColor DarkGray
 }
 kubectl config use-context "k3d-$ClusterName" 2>$null 1>$null
-Soft 'kubectl' @('create','namespace','exercises','--dry-run=client','-o','yaml')
-kubectl apply -f - 2>$null <<'NS'
-apiVersion: v1
-kind: Namespace
-metadata: { name: exercises }
-NS
+kubectl get namespace exercises 2>$null 1>$null
+if ($LASTEXITCODE -ne 0) { Soft 'kubectl' @('create','namespace','exercises') }
 
 # ---------- 5.2 / 5.3 : Istio ambient + Kiali ----------
 Step "Installing Istio (ambient) [5.2]"
