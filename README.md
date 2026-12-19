@@ -60,6 +60,9 @@ Each application keeps its own `manifests/` directory with the `Deployment`,
 | 4.2 The project, step 21 | [`todo-app/`](todo-app), [`todo-backend/`](todo-backend) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.2) |
 | 4.5 The project, step 22 | [`todo-app/`](todo-app), [`todo-backend/`](todo-backend) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.5) |
 | 4.6 Broadcaster | [`todo-broadcaster/`](todo-broadcaster) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.6) |
+| 4.7 Baby steps to GitOps | [`argocd/log-output-application.yaml`](argocd/log-output-application.yaml) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.7) |
+| 4.8 Project GitOps | [`argocd/project-application.yaml`](argocd/project-application.yaml) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.8) |
+| 4.9 Staging and production | [`gke/project/overlays/`](gke/project/overlays) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/4.9) |
 | 5.1 DIY CRD & Controller | [`crd-dummysite/`](crd-dummysite) | [release](https://github.com/Elvineej/devops-with-kubernetes-2026/tree/5.1) |
 
 Release links are filled in once the GitHub remote is configured and a release

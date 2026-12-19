@@ -8,10 +8,10 @@ Other exercises in this chapter still need their own runtime verification.
 | --- | --- | --- |
 | 4.3 Prometheus | One hands-on PromQL query | Query below; submitted as a screenshot |
 | 4.4 Your canary | Argo Rollouts canary + CPU AnalysisTemplate for Ping-pong | [`chapter5/canary/`](chapter5/canary) |
-| 4.6 Broadcaster | NATS → external chat service, no duplicates when scaled | [`todo-broadcaster/`](todo-broadcaster) + `todo-backend/events.py` |
+| 4.6 Broadcaster | NATS → external Generic webhook, one POST with six replicas verified | [`todo-broadcaster/`](todo-broadcaster) + `todo-backend/events.py` |
 | 4.7 Baby steps to GitOps | Log output via ArgoCD, synced and healthy on GKE | [`argocd/log-output-application.yaml`](argocd/log-output-application.yaml) |
 | 4.8 Project GitOps (main) | Project via ArgoCD; CI commits image tags to Git | [`argocd/project-application.yaml`](argocd/project-application.yaml) |
-| 4.9 Staging + production | Staging synced and verified; production tag deployment and external forwarding still pending | [`argocd/`](argocd) + `gke/project/overlays/{staging,production}` |
+| 4.9 Staging + production | Staging follows main; tag workflow deploys production; both verified on GKE | [`argocd/`](argocd) + `gke/project/overlays/{staging,production}` |
 
 ## 4.3 — Prometheus query
 

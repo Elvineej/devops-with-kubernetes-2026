@@ -162,3 +162,10 @@ Extract official course material using UTF-8 encoding, identify exercise require
 - The staging broadcaster was temporarily scaled to six Ready replicas. A single todo creation through the backend produced exactly one matching broadcaster log line across all six Pods, confirming queue-group delivery without duplicates. It was returned to two replicas afterward.
 - A production overlay now renders with the broadcaster and backup CronJob, and a separate Cloud Run Generic webhook receiver was deployed. Both generated Cloud Run URLs currently return a Google frontend 404 before any request reaches the container despite the service reporting Ready and public; production forwarding remains unverified.
 - The production Argo CD Application requires an explicit Git tag; wildcard `targetRevision: "*"` could not resolve the application path. A tag-triggered GitHub Actions workflow now advances the Application's revision. A temporary Generic webhook capture URL was prepared for an end-to-end test while the Cloud Run routing issue remains.
+
+## Update 2026-12-19 — production GitOps and broadcaster verified
+
+- The `4.9-rc4` tag triggered GitHub Actions run `50481531563`, which advanced the production Argo CD Application to that exact tag. Argo CD reported `Synced` and `Healthy`; the production Ingress returned HTTP 200. Staging remained in its separate namespace and synced from main.
+- A manual production backup Job completed and uploaded a compressed SQL dump to Cloud Storage. Staging has no backup CronJob.
+- With six Ready broadcaster replicas in production, a test todo produced one matching broadcaster log and exactly one POST at the external Generic webhook capture service. The payload was `{"user":"bot","message":"A todo was created: six-prod-replicas-ack-verified"}`. Replicas were returned to two and Argo CD self-heal re-enabled.
+- The external webhook capture URL is temporary (one hour). The separate Cloud Run receiver remains Ready but its public `run.app` URL returns a frontend 404, so a lasting production destination still needs to replace the test URL.
