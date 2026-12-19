@@ -148,3 +148,10 @@ Extract official course material using UTF-8 encoding, identify exercise require
 
 - A new todo was created through the live GKE Ingress. Cloud Logging returned the matching `todo-backend` event at 10:51:47 UTC in namespace `project`. The genuine Logs Explorer screenshot is in `docs/3.12-gke-logs.jpg`.
 - GitHub Actions run `50431037461` succeeded after the 3.10 and 3.11 changes were pushed.
+
+## Update 2026-12-19 — GitOps on GKE
+
+- Installed Argo CD on GKE using server-side apply and deployed the Log output Application from the public repository. The replacement pod rolled out with both containers Ready; Argo CD reported `Synced` and `Healthy` (exercise 4.7).
+- Deployed the project Application from the same repository. Its first sync exposed placeholder registry image names; committed real Artifact Registry references and corrected resource requests to match GKE Autopilot. Argo CD then reported `Synced` and `Healthy`, and the todo Ingress returned HTTP 200.
+- GitHub Actions now builds project images and commits the immutable image tag to the repository on main. The workflow run for commit `aa637dd` succeeded and its GitOps image commit was observed on main (exercise 4.8). Branch environments retain the direct deployment path.
+- Exercises 4.9 and 4.10 still require separate staging/production environments and a separate configuration repository.

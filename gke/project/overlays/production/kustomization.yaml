@@ -4,5 +4,17 @@ kind: Kustomization
 namespace: project-production
 resources:
   - ../../base
-  - ../../../../todo-broadcaster/manifests
-  - backup-cronjob.yaml
+  - ../../broadcaster
+  - ../../backup
+images:
+  - name: todo-broadcaster
+    newName: europe-north1-docker.pkg.dev/sublime-amp-279916/dwk/todo-broadcaster
+    newTag: "4.6"
+patches:
+  - target:
+      kind: Deployment
+      name: todo-backend
+    patch: |
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: NATS_URL, value: "nats://my-nats.nats:4222" }

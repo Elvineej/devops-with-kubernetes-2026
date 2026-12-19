@@ -1,17 +1,16 @@
 # Chapter 5 — GitOps and friends (4.x)
 
-Chapter 5 was split with another agent, which implemented 4.1, 4.2 and 4.5.
-This records the pieces added here (4.3, 4.4, 4.6–4.9). Everything in this
-chapter needs a running cluster with Argo Rollouts / ArgoCD / NATS /
-Prometheus, so only the code and manifests are here — none of it is verified.
+This chapter covers 4.1–4.10. Argo CD is installed on the GKE cluster;
+the Log output and main project Applications have synced and become healthy.
+Other exercises in this chapter still need their own runtime verification.
 
 | Exercise | What it asks | Here |
 | --- | --- | --- |
 | 4.3 Prometheus | One hands-on PromQL query | Query below; submitted as a screenshot |
 | 4.4 Your canary | Argo Rollouts canary + CPU AnalysisTemplate for Ping-pong | [`chapter5/canary/`](chapter5/canary) |
 | 4.6 Broadcaster | NATS → external chat service, no duplicates when scaled | [`todo-broadcaster/`](todo-broadcaster) + `todo-backend/events.py` |
-| 4.7 Baby steps to GitOps | Log output via ArgoCD | [`argocd/log-output-application.yaml`](argocd/log-output-application.yaml) |
-| 4.8 Project GitOps (main) | Project via ArgoCD | [`argocd/project-application.yaml`](argocd/project-application.yaml) |
+| 4.7 Baby steps to GitOps | Log output via ArgoCD, synced and healthy on GKE | [`argocd/log-output-application.yaml`](argocd/log-output-application.yaml) |
+| 4.8 Project GitOps (main) | Project via ArgoCD; CI commits image tags to Git | [`argocd/project-application.yaml`](argocd/project-application.yaml) |
 | 4.9 Staging + production | Commit → staging, tag → production | [`argocd/`](argocd) + `gke/project/overlays/{staging,production}` |
 
 ## 4.3 — Prometheus query

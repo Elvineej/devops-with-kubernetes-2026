@@ -8,4 +8,4 @@ kind: Kustomization
 namespace: project
 resources:
   - ../../base
-  - backup-cronjob.yaml
+  - ../../backup
