@@ -1,0 +1,64 @@
+# Exercise 5.3 (sidecar mode) — 75/25 split for the greeter using Istio's own
+# VirtualService + DestinationRule, plus an ingress Gateway and a traffic
+# generator so Kiali shows the split without any manual curling.
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: greeter
+  namespace: exercises
+spec:
+  host: greeter-svc.exercises.svc.cluster.local
+  subsets:
+    - name: v1
+      labels: { version: v1 }
+    - name: v2
+      labels: { version: v2 }
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: greeter
+  namespace: exercises
+spec:
+  hosts:
+    - greeter-svc.exercises.svc.cluster.local
+    - "*"
+  gateways:
+    - greeter-gateway
+    - mesh
+  http:
+    - route:
+        - destination: { host: greeter-svc.exercises.svc.cluster.local, subset: v1 }
+          weight: 75
+        - destination: { host: greeter-svc.exercises.svc.cluster.local, subset: v2 }
+          weight: 25
+---
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: greeter-gateway
+  namespace: exercises
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+    - port: { number: 80, name: http, protocol: HTTP }
+      hosts: ["*"]
+---
+# in-mesh traffic generator so the Kiali graph lights up on its own
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: greeter-traffic
+  namespace: exercises
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: greeter-traffic } }
+  template:
+    metadata:
+      labels: { app: greeter-traffic }
+    spec:
+      containers:
+        - name: curl
+          image: curlimages/curl:8.11.1
+          command: ["/bin/sh","-c","while true; do curl -s greeter-svc.exercises.svc.cluster.local >/dev/null; sleep 1; done"]

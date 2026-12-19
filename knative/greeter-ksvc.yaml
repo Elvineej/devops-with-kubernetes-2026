@@ -1,0 +1,14 @@
+# Exercise 5.6/5.7 — the greeter run as a Knative (serverless) Service on local
+# k3d. Stateless, so it scales to zero and cold-starts cleanly for the demo.
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: greeter
+  namespace: exercises
+spec:
+  template:
+    spec:
+      containers:
+        - image: greeter:local
+          env:
+            - { name: GREETING, value: "hello from knative" }
