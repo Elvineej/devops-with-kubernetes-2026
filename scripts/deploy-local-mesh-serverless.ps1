@@ -45,7 +45,9 @@ if (Get-Command istioctl -ErrorAction SilentlyContinue) {
 
 Step "Building the greeter image and importing it into k3d [5.3]"
 Soft 'docker' @('build','-t','greeter:local',(Join-Path $root 'greeter'))
+Soft 'docker' @('tag','greeter:local','dev.local/greeter:local')
 Soft 'k3d' @('image','import','greeter:local','-c',$ClusterName)
+Soft 'k3d' @('image','import','dev.local/greeter:local','-c',$ClusterName)
 
 Step "Deploying the greeter (v1/v2)"
 (Get-Content (Join-Path $root 'greeter\manifests\greeter.yaml')) `

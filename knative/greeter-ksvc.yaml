@@ -1,5 +1,6 @@
-# Exercise 5.6/5.7 — the greeter run as a Knative (serverless) Service on local
-# k3d. Stateless, so it scales to zero and cold-starts cleanly for the demo.
+# Exercise 5.6/5.7 — the greeter as a Knative (serverless) Service on local k3d.
+# dev.local/ is in Knative's default registries-skipping-tag-resolving list, so
+# the locally-imported image is used without a registry round-trip.
 apiVersion: serving.knative.dev/v1
 kind: Service
 metadata:
@@ -9,6 +10,6 @@ spec:
   template:
     spec:
       containers:
-        - image: greeter:local
+        - image: dev.local/greeter:local
           env:
             - { name: GREETING, value: "hello from knative" }

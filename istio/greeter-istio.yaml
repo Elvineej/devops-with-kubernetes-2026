@@ -1,6 +1,6 @@
 # Exercise 5.3 (sidecar mode) — 75/25 split for the greeter using Istio's own
-# VirtualService + DestinationRule, plus an ingress Gateway and a traffic
-# generator so Kiali shows the split without any manual curling.
+# VirtualService + DestinationRule. Bound to the mesh (default) with the real
+# service host, plus an in-mesh traffic generator so Kiali shows the split.
 apiVersion: networking.istio.io/v1
 kind: DestinationRule
 metadata:
@@ -22,28 +22,12 @@ metadata:
 spec:
   hosts:
     - greeter-svc.exercises.svc.cluster.local
-    - "*"
-  gateways:
-    - greeter-gateway
-    - mesh
   http:
     - route:
         - destination: { host: greeter-svc.exercises.svc.cluster.local, subset: v1 }
           weight: 75
         - destination: { host: greeter-svc.exercises.svc.cluster.local, subset: v2 }
           weight: 25
----
-apiVersion: networking.istio.io/v1
-kind: Gateway
-metadata:
-  name: greeter-gateway
-  namespace: exercises
-spec:
-  selector:
-    istio: ingressgateway
-  servers:
-    - port: { number: 80, name: http, protocol: HTTP }
-      hosts: ["*"]
 ---
 # in-mesh traffic generator so the Kiali graph lights up on its own
 apiVersion: apps/v1
