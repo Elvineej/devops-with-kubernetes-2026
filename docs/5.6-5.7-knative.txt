@@ -1,0 +1,27 @@
+Exercise 5.6 / 5.7 — Knative (serverless) on local k3d
+=======================================================
+The greeter runs as a Knative Service. It scales to zero when idle and
+cold-starts on the first request, then scales back down.
+
+1) Service is Ready, scaled to zero (no pods):
+
+  $ kubectl get ksvc greeter -n exercises
+  NAME      URL                                          LATESTCREATED   LATESTREADY   READY   REASON
+  greeter   http://greeter.exercises.svc.cluster.local   greeter-00003   greeter-00003 True
+
+  $ kubectl get pods -n exercises -l serving.knative.dev/service=greeter
+  No resources found in exercises namespace.          # <-- scaled to ZERO
+
+2) First request cold-starts the service (5.7):
+
+  $ kubectl run curltest --image=curlimages/curl -n default --rm -i --restart=Never \
+      -- curl -s http://greeter.exercises.svc.cluster.local
+  hello from knative
+
+3) Pod scaled up from zero to serve the request:
+
+  $ kubectl get pods -n exercises -l serving.knative.dev/service=greeter
+  NAME                                        READY   STATUS    RESTARTS   AGE
+  greeter-00003-deployment-79999ff68c-v7cmm   2/2     Running   0          10s   # <-- scaled UP from zero
+
+Knative Serving + Kourier installed per exercise 5.6; manifest in knative/greeter-ksvc.yaml.
