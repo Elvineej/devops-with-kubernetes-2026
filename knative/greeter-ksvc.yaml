@@ -1,6 +1,8 @@
 # Exercise 5.6/5.7 — the greeter as a Knative (serverless) Service on local k3d.
 # dev.local/ is in Knative's default registries-skipping-tag-resolving list, so
 # the locally-imported image is used without a registry round-trip.
+# sidecar.istio.io/inject=false keeps Istio out of Knative's own pods (they route
+# via Kourier); an Istio sidecar here stops the revision becoming Ready.
 apiVersion: serving.knative.dev/v1
 kind: Service
 metadata:
@@ -8,6 +10,9 @@ metadata:
   namespace: exercises
 spec:
   template:
+    metadata:
+      annotations:
+        sidecar.istio.io/inject: "false"
     spec:
       containers:
         - image: dev.local/greeter:local
